@@ -231,13 +231,24 @@ def extract(framework: Framework, extractor: Extractor | None = None) -> list[Re
 _VALID_TYPES = {t.value for t in ReasoningUnitType}
 
 
-def build_extraction_prompt(framework: Framework, *, text: str | None = None) -> str:
+def build_extraction_prompt(
+    framework: Framework, *, text: str | None = None, grounded: bool = False,
+) -> str:
     """Build the extraction prompt. By default it covers the whole framework; pass
     `text` (a single segment's text) to extract from just that excerpt — the basis
     of per-segment extraction."""
     type_list = ", ".join(t.value for t in ReasoningUnitType)
     body = text if text is not None else framework.raw_text
     scope = "EXCERPT of the framework" if text is not None else "FRAMEWORK"
+    grounding = (
+        "For each unit also include source_role (observation, testimony, popularity, warrant or "
+        "inference), warrant_status (explicit, reconstructed or absent), and ground_groups. "
+        "Each group is a list of exact substrings from the excerpt that are needed jointly. "
+        "Separate groups are independent alternatives for the same unit. Use [] where unset. "
+        "Insufficient or contested grounds remain insufficient or contested. Do not upgrade testimony "
+        "or popularity to direct observations of the asserted event.\n\n"
+        if grounded else ""
+    )
     return (
         f"Extract the units of reasoning from the {scope} below. For each unit, "
         "give its type and its text.\n"
@@ -247,7 +258,7 @@ def build_extraction_prompt(framework: Framework, *, text: str | None = None) ->
         "commitment = required for the framework to survive; bridge = a mechanism "
         "connecting layers; enthymeme = an unstated/implied step; conclusion = a "
         "derived endpoint.\n\n"
-        f"{scope} (framework title: {framework.title}):\n{body}\n\n"
+        f"{grounding}{scope} (framework title: {framework.title}):\n{body}\n\n"
         'Reply with ONLY a JSON array of objects like '
         '[{"type": "claim", "text": "..."}]. No prose.'
     )
@@ -265,7 +276,7 @@ def _extract_json_array(text: str):
 
 
 def parse_extraction_response(
-    text: str, framework: Framework, *, segment_index: int | None = None
+    text: str, framework: Framework, *, segment_index: int | None = None, grounded: bool = False,
 ) -> list[ReasoningUnit]:
     """Parse an LLM extraction response into reasoning units (hostile input:
     malformed entries are skipped, unknown types dropped). `segment_index` tags
@@ -274,6 +285,9 @@ def parse_extraction_response(
     data = _extract_json_array(text)
     if not isinstance(data, list):
         return []
+    source = framework.raw_text
+    if grounded and segment_index is not None:
+        source = next((segment.text for segment in framework.segments if segment.index == segment_index), "")
     units: list[ReasoningUnit] = []
     for item in data:
         if not isinstance(item, dict):
@@ -289,6 +303,23 @@ def parse_extraction_response(
                 text=unit_text,
                 segment_index=segment_index,
                 markers=["llm"],
+                metadata=_grounded_metadata(item, source) if grounded else None,
             )
         )
     return units
+
+
+def _grounded_metadata(item: dict, source: str) -> dict:
+    role = item.get("source_role")
+    warrant = item.get("warrant_status")
+    groups = item.get("ground_groups")
+    if (role not in ("observation", "testimony", "popularity", "warrant", "inference")
+            or warrant not in ("explicit", "reconstructed", "absent")
+            or not isinstance(groups, list)
+            or any(
+                not isinstance(group, list) or not group
+                or any(not isinstance(quote, str) or not quote or quote not in source for quote in group)
+                for group in groups
+            )):
+        return {"grounding_status": "unverified"}
+    return {"source_role": role, "warrant_status": warrant, "ground_groups": groups}

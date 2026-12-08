@@ -118,3 +118,22 @@ def test_parse_extraction_response_tags_segment_index() -> None:
     fw = ingest_text("x", title="t")
     units = parse_extraction_response('[{"type":"claim","text":"a"}]', fw, segment_index=3)
     assert units[0].segment_index == 3
+
+
+def test_grounded_response_preserves_joint_and_alternative_exact_quotes():
+    import json
+
+    framework = ingest_text("The log shows a pass. The inventory matches. A separate audit confirms both.", title="t")
+    grounds = [["The log shows a pass.", "The inventory matches."], ["A separate audit confirms both."]]
+    item = {"type": "conclusion", "text": "Readiness supported", "source_role": "inference",
+            "warrant_status": "reconstructed", "ground_groups": grounds}
+    unit, = parse_extraction_response(json.dumps([item]), framework, grounded=True)
+    assert unit.metadata["ground_groups"] == grounds
+    assert unit.metadata["warrant_status"] == "reconstructed"
+
+    unverified, = parse_extraction_response(
+        json.dumps([{**item, "ground_groups": [["No witness said this."]]}]), framework, grounded=True,
+    )
+    assert unverified.metadata == {"grounding_status": "unverified"}
+    legacy, = parse_extraction_response(json.dumps([item]), framework)
+    assert legacy.metadata == {}
