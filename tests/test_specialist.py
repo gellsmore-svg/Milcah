@@ -1,4 +1,8 @@
+import sys
 from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
 
 from milcah.contract import SpecialistRequest, validate_specialist_result
 from milcah.models import ReasoningUnit, ReasoningUnitType as RT
@@ -101,7 +105,20 @@ def test_run_specialist_accepts_dict_like_adapter_results():
 # --- correlation: cost must be attributable to the run that caused it -------
 
 
-def test_session_and_trace_ids_reach_the_hoglah_job_metadata():
+@pytest.fixture
+def store_client(monkeypatch):
+    completed = object()
+    client = Mock()
+    client.submit.return_value = "job"
+    client.wait.return_value = SimpleNamespace(status=completed, output="answer")
+    monkeypatch.setitem(sys.modules, "hoglah", SimpleNamespace(
+        Hoglah=Mock(return_value=client),
+        JobStatus=SimpleNamespace(COMPLETED=completed),
+    ))
+    return client
+
+
+def test_session_and_trace_ids_reach_the_hoglah_job_metadata(store_client):
     """Without this the model calls land under the generic "hoglah" session and
     per-run cost cannot be measured — which is exactly what happened in
     Experiment 1A, where every run reported zero tokens."""
@@ -120,20 +137,22 @@ def test_session_and_trace_ids_reach_the_hoglah_job_metadata():
     # helper on the extractor alone left both transports raising AttributeError.
     from milcah.hoglah_extractor import _StoreSubmitter
 
-    metadata = _StoreSubmitter(config.hoglah_config(Role.PROPOSER))._job_metadata()
+    _StoreSubmitter(config.hoglah_config(Role.PROPOSER)).run("question", "model")
+    metadata = store_client.submit.call_args.kwargs["metadata"]
     assert metadata["session_id"] == "exp1-run-3"
     assert metadata["trace_id"] == "trace-abc"
     assert metadata["source"] == "milcah"
 
 
-def test_absent_correlation_ids_are_omitted_not_sent_as_none():
+def test_absent_correlation_ids_are_omitted_not_sent_as_none(store_client):
     """Hoglah falls back to the "hoglah" session on a missing key; a literal
     None would defeat that fallback."""
     from milcah.orchestration import OrchestrationConfig, Role
 
     from milcah.hoglah_extractor import _StoreSubmitter
 
-    metadata = _StoreSubmitter(
+    _StoreSubmitter(
         OrchestrationConfig().hoglah_config(Role.PROPOSER)
-    )._job_metadata()
+    ).run("question", "model")
+    metadata = store_client.submit.call_args.kwargs["metadata"]
     assert metadata == {"source": "milcah"}

@@ -33,3 +33,4 @@ An Abigail consumer could retain framework and unit IDs, source segment and prov
 - Baseline `PYTHONPATH=src .venv/bin/python -m pytest -q` returned 160 passed, 1 skipped.
 - Focused `PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_delivery_scrutiny.py` returned 4 passed.
 - Final `PYTHONPATH=src .venv/bin/python -m pytest -q` returned 164 passed, 1 skipped.
+- The first PR check found two existing metadata tests that constructed the optional Hoglah client on a runner without that package. The tests now substitute an offline client and assert the metadata on the actual submitted job. The live-worker test remains the one skip.
