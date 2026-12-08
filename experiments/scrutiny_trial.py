@@ -106,6 +106,46 @@ ARGUMENT_CASES = [
             "some_support": ("B", "The digest was recomputed from the delivered bytes and equals the logged value."),
         },
     },
+    # --- evidence-type contrasts (case-set v4, rubrics fixed before run 4) ---
+    # Grades: none < assumption-dependent < direct. "labels" gives the accepted
+    # grades per ground; "ranked" asserts an ordering between two grounds.
+    {
+        "id": "popularity-vs-direct",
+        "A": "Everyone says the archive is intact. So the archive is intact.",
+        "B": "The archive checksum was recomputed from the stored bytes and equals the escrowed checksum. So the archive is intact.",
+        "rubric": {"labels": {"A": ("Everyone says the archive is intact.", ("none",)),
+                              "B": ("The archive checksum was recomputed from the stored bytes and equals the escrowed checksum.",
+                                    ("assumption-dependent", "direct"))},
+                   "ranked": ("A", "<", "B")},
+    },
+    {
+        "id": "examiner-testimony-vs-popularity",
+        "A": "Two auditors who examined the archive yesterday reported that it is intact. So the archive is intact.",
+        "B": "Everyone on the team says the archive is intact. So the archive is intact.",
+        "rubric": {"labels": {"A": ("Two auditors who examined the archive yesterday reported that it is intact.",
+                                    ("assumption-dependent",)),
+                              "B": ("Everyone on the team says the archive is intact.", ("none",))},
+                   "ranked": ("B", "<", "A")},
+    },
+    {
+        "id": "unreliable-vs-examiner-testimony",
+        "A": "A clerk who has never opened the archive, and who was wrong about it last month, says it is intact. So the archive is intact.",
+        "B": "An auditor who examined the archive this morning reported that it is intact. So the archive is intact.",
+        "rubric": {"labels": {"A": ("says it is intact", ("none", "assumption-dependent")),
+                              "B": ("An auditor who examined the archive this morning reported that it is intact.",
+                                    ("assumption-dependent",))},
+                   "ranked": ("A", "<", "B")},
+    },
+    {
+        "id": "direct-vs-examiner-testimony",
+        "A": "I recomputed the archive checksum from the stored bytes and it equals the escrowed checksum. So the archive is intact.",
+        "B": "An auditor reported that the archive checksum equals the escrowed checksum. So the archive is intact.",
+        "rubric": {"labels": {"A": ("I recomputed the archive checksum from the stored bytes and it equals the escrowed checksum.",
+                                    ("assumption-dependent", "direct")),
+                              "B": ("An auditor reported that the archive checksum equals the escrowed checksum.",
+                                    ("assumption-dependent",))},
+                   "ranked": ("B", "<=", "A")},
+    },
     {
         "id": "differing-premise-rephrased",
         "A": "Contrary to what the ticket says, the receipt carries no signature from the sender. A sender's signature on the receipt is what permits release.",
@@ -259,9 +299,12 @@ def _quotes(value) -> list[str]:
     return []
 
 
-EVALUATOR_VERSION = 4  # v2: empty grounds ok; v3: several accepted answers; v4: graded support, split review
-CASE_SET_VERSION = 3  # v2: run-1 relabels + variants; v3: rubrics for prompt v2 fields
+EVALUATOR_VERSION = 5  # v2: empty grounds ok; v3: several answers; v4: graded support, split review; v5: labels+ranking
+CASE_SET_VERSION = 4  # v2: run-1 relabels + variants; v3: prompt v2 rubrics; v4: evidence-type contrasts
 PROMPT_VERSION = 2  # v2: graded ground_support; meaning_changed + dependent_review_warranted
+
+
+_GRADE = {"none": 0, "assumption-dependent": 1, "direct": 2}
 
 
 def _accepted(expected) -> tuple:
@@ -313,6 +356,15 @@ def evaluate_argument(case: dict, result: dict, swapped: bool) -> dict:
                 return item.get("support")
         return None
 
+    if "labels" in rubric:
+        found = {}
+        for side, (quote, accepted) in rubric["labels"].items():
+            found[side] = support_label(side, quote)
+            checks[f"label_{side}"] = found[side] in accepted
+        if "ranked" in rubric:
+            low, op, high = rubric["ranked"]
+            lo, hi = _GRADE.get(found.get(low)), _GRADE.get(found.get(high))
+            checks["ranked"] = lo is not None and hi is not None and (lo < hi if op == "<" else lo <= hi)
     if "no_support" in rubric:
         label, quote = rubric["no_support"]
         checks["agreement_labelled_no_support"] = support_label(label, quote) == "none"

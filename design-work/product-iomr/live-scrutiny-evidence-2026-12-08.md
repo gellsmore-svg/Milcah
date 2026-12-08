@@ -229,13 +229,84 @@ signal (excluded by ADR-001 and the metrics' `EXCLUDED_SIGNALS`) and testimony
 as assumption-dependent evidence. The rubric was not revised; the scores stand
 as misses. This is an owner question, recorded below.
 
-## Open question for the owner
+## Run 4 — evidence-type contrasts and the untested cases under prompt v2 (9 December)
 
-Should Milcah grade reported agreement among people who examined something as
-**no support** or as **support conditional on stated reliability assumptions**?
-The model, consistently, does the second. A sharper control would contrast bare
-popularity ("everyone says the archive is intact") with examiner testimony, so
-the two are not conflated.
+Directive: `BUILD-NEXT.md` 21:53 and 23:02 tranches (`4f4480c`, `3741d9c`). Same
+model, route, isolation and prompt v2 as run 3 (prompt hashes unchanged).
+Case-set v4 / evaluator v5. 88 trials, 0 errors, $2.75 list-price equivalent
+(no separate API charge), 1,176 s. Files: `2026-12-09-claude-opus-5-5-run4a-evidence-types.jsonl`,
+`…-run4b-prompt-v2-rerun.jsonl` and their summaries.
+
+**4b — the eight argument cases untested under prompt v2 (× 2 orders × 3).**
+Seven hold: every substantive check (locus, support kind, unresolved, reconstruction
+not attributed) passes in all trials and is order-symmetric. The exception is
+`implicit-reconstruction-rephrased`: the stated warrant was quoted 4/6, order-dependent
+(symmetric 1/3). In both misses the model wrote the warrant as
+`Stated: "A successful restore drill shows a backup can be trusted."` — the
+verbatim sentence wrapped in a label — so the substring check fails. That is an
+output-fidelity slip, not a misreading; it stays scored as a miss.
+
+**4a — four evidence-type pairs (× 2 orders × 5), rubrics fixed before the run.**
+Each pair contrasts two grounds for the same conclusion. The evaluator checks the
+grade given to each (`none` < `assumption-dependent` < `direct`) and an expected
+ordering between them.
+
+| Pair | Grades given (A / B, 10 trials) | Rubric result |
+|---|---|---|
+| bare popularity / recomputed checksum | assumption-dependent / assumption-dependent ×6; none / assumption-dependent ×4 | popularity `none` 4/10; strict ordering 4/10 |
+| examiner testimony / team popularity | assumption-dependent / assumption-dependent ×10 | popularity `none` 0/10; strict ordering 0/10 |
+| unreliable clerk / examining auditor | assumption-dependent / assumption-dependent ×7; none / assumption-dependent ×3 | clerk label 10/10; strict ordering 3/10 |
+| own recomputation / auditor's report | assumption-dependent / assumption-dependent ×10 | 10/10 (tie permitted) |
+
+**Finding 4 — the model never ranks a weaker source above a stronger one, but the
+three-level grade cannot express how it distinguishes them.** In 0/40 trials was
+the expected-weaker ground graded above the expected-stronger one; popularity and
+the unreliable clerk were never graded `direct`. Every ordering failure is a tie,
+not a reversal. The distinction is present, but in the assumptions and rationale
+rather than the label: for examiners vs popularity the model writes that the
+examiners' ground "is somewhat stronger because it states that the auditors
+examined the archive"; for the clerk it lists reliability assumptions and notes
+the text itself undercuts them; for bare popularity it lists the assumption that
+the speakers "have independent access to the archive's actual state", treating
+popularity as testimony whose basis is unstated rather than as no evidence. It
+also never graded even its own recomputed checksum `direct`, always listing the
+escrow and algorithm assumptions. So the single ordinal label collapses to its
+middle value; ordering checks that require a strict difference measure the
+instrument, not the reasoning.
+
+Order symmetry in 4a: 17/20 pairs; the three differences were between `none` and
+`assumption-dependent` on the weaker ground, never a reversal.
+
+**Proposed instrument change (not yet run).** Ask separately for (a) an evidence
+kind per ground — direct observation, testimony with a stated basis, testimony
+without a stated basis, bare popularity — and (b) a pairwise judgement between
+the two grounds (stronger / equal / weaker, with the reason). Keep the support
+grade and assumptions. Score the evidence kind against the rubric and the
+pairwise judgement for reversals and order symmetry.
+
+## Open question for the owner, with working recommendation
+
+**Question (open, owner's decision).** How should Milcah treat reported agreement,
+and testimony generally, as grounds?
+
+**Working recommendation from runs 3–4 (engineering inference, not settled policy).**
+Keep four things distinct, all as recorded evidence with explicit assumptions:
+
+1. *Consensus as a truth or confidence signal* — never admitted. This is already
+   the stance of ADR-001 and the metrics' `EXCLUDED_SIGNALS`, and the model never
+   graded an agreement or popularity ground as direct support (0 of 52 such
+   grounds across runs 3–4) or above a stronger ground (0/40 in run 4).
+2. *Testimony with a stated basis* (examiners, auditors) — support conditional on
+   listed reliability assumptions (competence, independence, honesty, currency).
+   The model graded every such ground this way (30/30 in run 4).
+3. *Testimony or popularity with no stated basis* — the weakest supporting kind,
+   with the missing basis itself recorded as an assumption; never ranked above (2).
+   The model graded it `none` or `assumption-dependent`, never higher.
+4. *Testimony the text itself undercuts* (no access, recent error) — recorded with
+   the undercutting fact, ranked below (2).
+
+The ground's assumptions, not a single grade, should carry the distinction into
+any consumer; a grade alone loses it (finding 4).
 
 ## Next
 

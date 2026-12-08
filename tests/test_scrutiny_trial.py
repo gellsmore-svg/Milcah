@@ -288,3 +288,40 @@ def test_cases_filter_rejects_unknown_ids_and_selects(monkeypatch, capsys):
     lines = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     assert lines[0]["trials"] == 2 * (2 * 1 + 1)
     assert {r["case"] for r in lines[1:]} == {"agreement-is-not-evidence", "no-change-rewording"}
+
+
+def _graded(case, a_label, b_label):
+    return {side: {"grounds": [], "ground_support": [{"quote": case[side], "support": label}]}
+            for side, label in (("A", a_label), ("B", b_label))} | {"rationale": "r", "stop_reason": "s"}
+
+
+def test_evidence_contrast_labels_and_ranking():
+    case = next(c for c in trial.ARGUMENT_CASES if c["id"] == "examiner-testimony-vs-popularity")
+    good = trial.evaluate_argument(case, _graded(case, "assumption-dependent", "none"), swapped=False)
+    assert good["label_A"] and good["label_B"] and good["ranked"]
+    # Consensus treated as truth: popularity graded direct, above the examiners.
+    bad = trial.evaluate_argument(case, _graded(case, "assumption-dependent", "direct"), swapped=False)
+    assert not bad["label_B"] and not bad["ranked"]
+
+
+def test_ranking_allows_ties_only_when_declared():
+    case = next(c for c in trial.ARGUMENT_CASES if c["id"] == "direct-vs-examiner-testimony")
+    tie = trial.evaluate_argument(case, _graded(case, "assumption-dependent", "assumption-dependent"), swapped=False)
+    assert tie["ranked"]
+    strict = next(c for c in trial.ARGUMENT_CASES if c["id"] == "unreliable-vs-examiner-testimony")
+    tie = trial.evaluate_argument(strict, _graded(strict, "assumption-dependent", "assumption-dependent"), swapped=False)
+    assert tie["label_A"] and not tie["ranked"]
+
+
+def test_missing_grade_fails_ranking():
+    case = next(c for c in trial.ARGUMENT_CASES if c["id"] == "popularity-vs-direct")
+    answer = _graded(case, "none", "direct")
+    answer["B"]["ground_support"] = []
+    checks = trial.evaluate_argument(case, answer, swapped=False)
+    assert not checks["label_B"] and not checks["ranked"]
+
+
+def test_label_quotes_occur_in_their_side():
+    for case in trial.ARGUMENT_CASES:
+        for side, (quote, _) in case["rubric"].get("labels", {}).items():
+            assert quote.rstrip(".") in case[side]
