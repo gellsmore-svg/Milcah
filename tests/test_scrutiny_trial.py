@@ -11,14 +11,15 @@ _spec = importlib.util.spec_from_file_location("scrutiny_trial", _PATH)
 trial = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(trial)
 
-_RUBRIC_WORDS = {"maturation-same-sense", "shift-affects-premise-and-warrant", "homonym"}
+_RUBRIC_WORDS = {"maturation-same-sense", "shift-affects-premise-and-warrant", "homonym", "rubric_basis"}
 
 
 def _rubric_strings(rubric):
     """Expected answers that must never appear as an annotation in model input."""
     for key, value in rubric.items():
         if key in {"locus", "evolution"}:
-            yield f'"{key}": "{value}"'
+            for answer in (value if isinstance(value, tuple) else (value,)):
+                yield f'"{key}": "{answer}"'
         if key == "roles":
             for ref, role in value.items():
                 yield f"{ref} ({role})"
@@ -217,3 +218,27 @@ def test_symmetry_reports_order_dependent_checks():
         "consistent": False, "differs_on": ["y"]}
     assert trial.symmetry(None, {"x": True}) is None
     json.dumps(trial.symmetry({"x": True}, {"x": True}))
+
+
+def test_case_ids_are_unique_and_rubric_basis_is_declared():
+    cases = trial.ARGUMENT_CASES + trial.SEMANTIC_CASES
+    assert len({c["id"] for c in cases}) == len(cases)
+    revised = {c["id"] for c in cases if c.get("rubric_basis") == "revised-after-run-1"}
+    assert revised == {"ambiguous-term-in-warrant", "refinement-adds-condition"}
+
+
+def test_rubric_may_accept_several_answers():
+    case = next(c for c in trial.ARGUMENT_CASES if c["id"] == "ambiguous-term-in-warrant")
+    for locus, ok in (("warrant", True), ("uncertain", True), ("premise", False)):
+        answer = {"A": {"grounds": []}, "B": {"grounds": []}, "locus": locus, "unresolved": True}
+        assert trial.evaluate_argument(case, answer, swapped=False)["locus"] is ok
+
+
+def test_clean_maturation_adds_no_condition_marker():
+    # Guard against repeating run 1's defect: the matured definition keeps the
+    # earlier definition's condition and adds no "and ... recorded"-style clause.
+    for case in trial.SEMANTIC_CASES:
+        if case["id"].startswith("maturation"):
+            earlier_body = case["earlier"].split(": ", 1)[1].rstrip(".")
+            assert case["revised"].split(": ", 1)[1].startswith(earlier_body)
+            assert " and " not in case["revised"].split(". ")[0]

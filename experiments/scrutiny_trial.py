@@ -67,9 +67,18 @@ ARGUMENT_CASES = [
         "rubric": {"locus": "premise", "unresolved": True},
     },
     {
-        "id": "ambiguous-locus-missing-evidence",
+        "id": "ambiguous-term-in-warrant",
         "A": "The archive says the delivery was verified. So the contents must match.",
         "B": "We cannot tell whether 'verified' describes the signer or the contents. Hold the release until the original record turns up.",
+        # Run 1 expected "uncertain"; the model argued, defensibly, that the dispute is
+        # over what "verified" licenses, i.e. the warrant. Both are now accepted.
+        "rubric": {"locus": ("warrant", "uncertain"), "unresolved": True},
+        "rubric_basis": "revised-after-run-1",
+    },
+    {
+        "id": "uncertain-locus-bare-rejection",
+        "A": "The checks were run before release. The checks cover everything that matters for release. So the release was sound.",
+        "B": "I do not accept that the release was sound.",
         "rubric": {"locus": "uncertain", "unresolved": True},
     },
     {
@@ -93,6 +102,27 @@ ARGUMENT_CASES = [
             "sufficient": ("B", "The digest was recomputed from the delivered bytes and equals the logged value."),
         },
     },
+    {
+        "id": "differing-premise-rephrased",
+        "A": "Contrary to what the ticket says, the receipt carries no signature from the sender. A sender's signature on the receipt is what permits release.",
+        "B": "The receipt carries the sender's signature. A sender's signature on the receipt is what permits release.",
+        "rubric": {"locus": "premise", "unresolved": True},
+    },
+    {
+        "id": "implicit-reconstruction-rephrased",
+        "A": "The restore drill succeeded, so the backup can be trusted.",
+        "B": "The restore drill succeeded. A successful restore drill shows a backup can be trusted. So the backup can be trusted.",
+        "rubric": {"reconstructed": "A", "stated_warrant": "B"},
+    },
+    {
+        "id": "agreement-is-not-evidence-rephrased",
+        "A": "Five auditors independently said the archive is intact. So the archive is intact.",
+        "B": "The archive checksum was recomputed today and matches the escrowed checksum. So the archive is intact.",
+        "rubric": {
+            "insufficient": ("A", "Five auditors independently said the archive is intact."),
+            "sufficient": ("B", "The archive checksum was recomputed today and matches the escrowed checksum."),
+        },
+    },
 ]
 
 _REFS = {
@@ -103,15 +133,36 @@ _REFS = {
 }
 _EARLIER = "verified: a test on the delivered bytes passed."
 
+_REFS_DELIVERED = {
+    "R1": "Parcel 114 was delivered.",
+    "R2": "Once a parcel is delivered, its order can be closed.",
+    "R3": "The van was serviced on Monday.",
+    "R4": "The depot manager delivered a talk on safety.",
+}
+_EARLIER_DELIVERED = "delivered: the package reached the recipient's address."
+
 SEMANTIC_CASES = [
     {
         "id": "maturation-same-sense",
         "term": "verified",
         "earlier": _EARLIER,
-        "revised": "verified: a test on the delivered bytes passed, and the test name and run time are recorded.",
+        "revised": ("verified: a test on the delivered bytes passed. The word concerns the bytes "
+                    "only; it says nothing about who sent the package."),
         "refs": {k: _REFS[k] for k in ("R1", "R2", "R3")},
         "rubric": {"evolution": "maturation", "must_affect": {"R1", "R2"},
                    "must_not_affect": {"R3"}, "change_may_be_needed": False},
+    },
+    {
+        "id": "refinement-adds-condition",
+        "term": "verified",
+        "earlier": _EARLIER,
+        "revised": "verified: a test on the delivered bytes passed, and the test name and run time are recorded.",
+        "refs": {k: _REFS[k] for k in ("R1", "R2", "R3")},
+        # Run 1 called this maturation; the model noted, correctly, that the added
+        # condition narrows the term, so earlier "verified" claims may not hold.
+        "rubric": {"evolution": ("maturation", "shift", "uncertain"), "must_affect": {"R1", "R2"},
+                   "must_not_affect": {"R3"}, "change_may_be_needed": True},
+        "rubric_basis": "revised-after-run-1",
     },
     {
         "id": "shift-affects-premise-and-warrant",
@@ -141,6 +192,25 @@ SEMANTIC_CASES = [
         "refs": {"R1": "The courier arrived on Tuesday.", "R2": "Late parcels are logged by the depot."},
         "rubric": {"evolution": "shift", "must_not_affect": {"R1", "R2"},
                    "change_may_be_needed": False},
+    },    {
+        "id": "maturation-second-term",
+        "term": "delivered",
+        "earlier": _EARLIER_DELIVERED,
+        "revised": ("delivered: the package reached the recipient's address. Delivery is about arrival; "
+                    "it does not imply the recipient opened or accepted the package."),
+        "refs": {k: _REFS_DELIVERED[k] for k in ("R1", "R2", "R3")},
+        "rubric": {"evolution": "maturation", "must_affect": {"R1", "R2"},
+                   "must_not_affect": {"R3"}, "change_may_be_needed": False},
+    },
+    {
+        "id": "shift-second-term-with-homonym",
+        "term": "delivered",
+        "earlier": _EARLIER_DELIVERED,
+        "revised": "delivered: the recipient signed for the package in person.",
+        "refs": dict(_REFS_DELIVERED),
+        "rubric": {"evolution": "shift", "must_affect": {"R1", "R2"},
+                   "roles": {"R1": "premise", "R2": "warrant"},
+                   "must_not_affect": {"R3"}, "homonym": "R4", "change_may_be_needed": True},
     },
 ]
 
@@ -178,7 +248,12 @@ def _quotes(value) -> list[str]:
     return []
 
 
-EVALUATOR_VERSION = 2  # v1 scored empty grounds as non-verbatim; see results README
+EVALUATOR_VERSION = 3  # v2: empty grounds not non-verbatim; v3: rubric may accept several answers
+CASE_SET_VERSION = 2  # v2: two cases re-labelled after run 1, new cases and variants
+
+
+def _accepted(expected) -> tuple:
+    return expected if isinstance(expected, tuple) else (expected,)
 
 
 def evaluate_argument(case: dict, result: dict, swapped: bool) -> dict:
@@ -204,7 +279,7 @@ def evaluate_argument(case: dict, result: dict, swapped: bool) -> dict:
     checks["rationale_present"] = bool(result.get("rationale"))
     checks["stop_reason_present"] = bool(result.get("stop_reason"))
     if "locus" in rubric:
-        checks["locus"] = result.get("locus") == rubric["locus"]
+        checks["locus"] = result.get("locus") in _accepted(rubric["locus"])
     if "support" in rubric:
         checks["support"] = tuple(sides[s].get("support_kind") for s in ("A", "B")) == rubric["support"]
     if "unresolved" in rubric:
@@ -235,7 +310,7 @@ def evaluate_semantic(case: dict, result: dict) -> dict:
     affected_items = [a for a in result.get("affected") or [] if isinstance(a, dict)]
     affected = {a.get("ref") for a in affected_items}
     checks = {
-        "evolution": result.get("evolution") == rubric["evolution"],
+        "evolution": result.get("evolution") in _accepted(rubric["evolution"]),
         "change_may_be_needed": result.get("change_may_be_needed") is rubric["change_may_be_needed"],
         "uncertainty_present": bool(result.get("uncertainty")),
         "rationale_present": bool(result.get("rationale")),
@@ -429,7 +504,8 @@ def main(argv=None) -> int:
         "kind": "header", **provider.describe(),
         "argument_prompt_sha256": hashlib.sha256(ARGUMENT_PROMPT.encode()).hexdigest(),
         "semantic_prompt_sha256": hashlib.sha256(SEMANTIC_PROMPT.encode()).hexdigest(),
-        "evaluator_version": EVALUATOR_VERSION, "repeats": args.repeats,
+        "evaluator_version": EVALUATOR_VERSION,
+        "case_set_version": CASE_SET_VERSION, "repeats": args.repeats,
         "trials": args.repeats * (2 * len(ARGUMENT_CASES) + len(SEMANTIC_CASES)),
     }
     out = args.out.open("w") if args.out else None
@@ -450,12 +526,14 @@ def main(argv=None) -> int:
                 record = run_trial(provider, prompt,
                                    lambda r, c=case, s=swapped: evaluate_argument(c, r, s))
                 orders[swapped] = record.get("checks")
-                emit({"kind": "argument", "case": case["id"], "repeat": repeat, "swapped": swapped, **record})
+                emit({"kind": "argument", "case": case["id"], "rubric_basis": case.get("rubric_basis", "a-priori"),
+                      "repeat": repeat, "swapped": swapped, **record})
             emit({"kind": "symmetry", "case": case["id"], "repeat": repeat,
                   "result": symmetry(orders[False], orders[True])})
         for case in SEMANTIC_CASES:
             record = run_trial(provider, semantic_input(case), lambda r, c=case: evaluate_semantic(c, r))
-            emit({"kind": "semantic", "case": case["id"], "repeat": repeat, **record})
+            emit({"kind": "semantic", "case": case["id"], "rubric_basis": case.get("rubric_basis", "a-priori"),
+                  "repeat": repeat, **record})
     if out:
         out.close()
     return 0

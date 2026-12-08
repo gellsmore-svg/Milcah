@@ -119,10 +119,74 @@ this evidence.
 - Temperature is not controlled; repeats show stability only at this sample size.
 - Cost is the CLI's list-price figure, not an invoice.
 
+## Run 2 — revised case set (case-set v2, evaluator v3)
+
+Same model, route, isolation and prompts (prompt hashes unchanged, so run 1 and
+run 2 are directly comparable). 81 trials = 3 repeats × (10 argument cases × 2
+orders + 7 semantic cases); 0 provider or parse errors; $1.77 list-price
+equivalent (no separate API charge); 78,359 input / 73,861 output tokens; 769 s.
+Files: `experiments/results/2026-12-08-claude-opus-5-5-run2.jsonl` and
+`….run2.summary.json`.
+
+Changes from run 1, each recorded per trial as `rubric_basis`:
+
+| Case | Basis | Change |
+|---|---|---|
+| `ambiguous-term-in-warrant` (was ambiguous-locus) | revised after run 1 | locus `warrant` or `uncertain` accepted |
+| `refinement-adds-condition` (was maturation) | revised after run 1 | narrowing refinement; `change_may_be_needed` = true |
+| `uncertain-locus-bare-rejection` | a priori | B rejects A's conclusion without saying which step fails |
+| `maturation-same-sense` | a priori | clarifies scope, adds no condition |
+| three rephrased argument variants; a `delivered` maturation/shift pair with homonym "delivered a talk" | a priori | phrasing and second-term variants |
+
+The two revised rubrics are informed by run-1 output. Their run-2 passes (6/6,
+3/3) show only that the model is stable on them, not independent confirmation.
+
+**Replicated.** Every substantive check on the six unchanged a-priori cases gave
+the same result as run 1.
+
+**New a-priori cases passed:** genuinely uncertain locus 6/6 (`uncertain`,
+unresolved); rephrased differing premise 6/6; rephrased implicit warrant 6/6
+(reconstruction present, not quoted as stated); `delivered` shift 3/3 including
+premise/warrant roles and exclusion of the homonym.
+
+**Finding 1 — maturation exposes dependent-warrant assumptions.** On both clean
+maturation cases the model said `maturation` 6/6 but `change_may_be_needed` =
+true 6/6, against the rubric. Its stated reason is not that the meaning changed,
+but that the clarification reveals R2 may have silently assumed more than the
+term ever meant (sender identity; recipient acceptance), and it answers
+conditionally ("if arrival is sufficient, R2 holds unchanged"). That is
+consistent with the owner direction that every semantic evolution, maturation
+included, may warrant reconsideration without forcing a change. The defect is
+the schema: one boolean cannot separate *meaning changed* from *dependent
+reasoning deserves review*. The rubric was not revised a second time; the
+scores stand as misses.
+
+**Finding 2 — order-dependent labelling in the rephrased agreement control.**
+With the auditors' argument shown first, the model also listed the recomputed
+checksum as an insufficient ground (3/3); with the order swapped it did so once
+in three (a fragment). Symmetry 0/3. The rationale is the same in both orders:
+the checksum is strong, specific evidence that still rests on unstated
+assumptions (the escrowed value's provenance, the algorithm). Only the binary
+label flips. The original agreement case, where the digest is recomputed from
+the delivered bytes, stayed symmetric in both runs. So the substantive
+reasoning was symmetric, but the `insufficient_grounds` field is not a
+position-robust measurement: it conflates "needs auxiliary assumptions" with
+"provides no support". For an engine whose premise is equal burden, that is the
+most important result of this run.
+
+Order symmetry otherwise: the remaining differences (3 of the other 27 pairs) are in
+grounds shape only; a bare rejection supplies no grounds by design.
+
+**Proposed next iteration (not yet run).** Two schema changes, each a new prompt
+hash: split `change_may_be_needed` into `meaning_changed` and
+`dependent_review_warranted`; replace binary `insufficient_grounds` with a graded
+support label per ground (no support / support resting on stated auxiliary
+assumptions / direct support). Then re-test order symmetry on the agreement
+variants with more repeats.
+
 ## Next
 
-1. Revise the two flawed cases (clean maturation; genuinely uncertain locus) and
-   add phrasing variants; re-run.
+1. Done in run 2 above; schema follow-up proposed there.
 2. Run the same raw texts through Milcah's LLM extractor and placement to test
    warrant/ground-group expressiveness in the product path.
 3. Draft the small documented consumer output for Abigail (evidence, not
