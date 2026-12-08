@@ -184,6 +184,59 @@ support label per ground (no support / support resting on stated auxiliary
 assumptions / direct support). Then re-test order symmetry on the agreement
 variants with more repeats.
 
+## Run 3 — split review field and graded ground support (prompt v2)
+
+Owner chose the schema follow-up proposed under run 2. Prompt v2 (new hashes in
+the run-3 headers) asks for `meaning_changed` and `dependent_review_warranted`
+separately, and replaces binary `insufficient_grounds` with a per-ground
+`ground_support` label: `none` / `assumption-dependent` / `direct`, plus the
+assumptions relied on. The split was designed after seeing run 2. The new
+rubric values were fixed before run 3, derived from the owner direction (every
+semantic evolution with a dependent reference warrants review, whether or not
+anything changes), not from model output.
+
+Scope, kept to the quoted budget: all 7 semantic cases × 3 repeats
+(`…-run3a-semantic.jsonl`) and both agreement cases × 2 orders × 8 repeats
+(`…-run3b-agreement.jsonl`). 53 trials, 0 errors, $1.24 list-price equivalent
+(no separate API charge; slightly over the ~$1.15 estimate because the graded
+answers were longer), 541 s. **The other eight argument cases were not re-run
+under prompt v2**, so the new prompt's effect on them is untested.
+
+**Semantic — 21/21 on every check.** With the two questions asked separately,
+both clean maturation cases came back meaning unchanged, review warranted; the
+narrowing refinement came back review warranted; both shifts came back meaning
+changed, review warranted, with premise/warrant roles and the homonym excluded;
+no-change and the shift with no dependent reference came back review not
+warranted. The run-2 "miss" was the field, not the model's reasoning.
+
+**Agreement — the order effect is gone on the case where it appeared.** The
+rephrased case gave the same labels in both orders 8/8 (run 2: 0/3). The
+original case was consistent 6/8; in two repeats the recomputed digest flipped
+between `direct` and `assumption-dependent` across orders. Both are supporting
+labels, so this is a residual, informational asymmetry. The evidence ground was
+labelled as supporting in 32/32.
+
+**Finding 3 — testimony graded as conditional support, never as none.** The
+rubric expected the agreement-only ground to be labelled `none`; the model
+labelled it `assumption-dependent` in 32/32, every time listing the conditions
+(reviewers competent, genuinely independent, honest, current) and every time
+stating that agreement cannot by itself establish truth. So the model does not
+treat consensus as truth. It treats testimony from people who examined the thing
+as evidence that is only as good as its reliability assumptions. Under the
+prompt's own label definitions that reading is defensible. The control conflates
+two things Milcah's design keeps apart: consensus used as a truth or confidence
+signal (excluded by ADR-001 and the metrics' `EXCLUDED_SIGNALS`) and testimony
+as assumption-dependent evidence. The rubric was not revised; the scores stand
+as misses. This is an owner question, recorded below.
+
+## Open question for the owner
+
+Should Milcah grade reported agreement among people who examined something as
+**no support** or as **support conditional on stated reliability assumptions**?
+The model, consistently, does the second. A sharper control would contrast bare
+popularity ("everyone says the archive is intact") with examiner testimony, so
+the two are not conflated.
+
 ## Next
 
 1. Done in run 2 above; schema follow-up proposed there.

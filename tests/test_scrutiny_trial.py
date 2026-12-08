@@ -118,22 +118,30 @@ def test_reconstruction_must_not_be_attributed_as_stated():
     assert trial.evaluate_argument(case, quoted, swapped=False)["reconstruction_not_attributed"]
 
 
-def test_agreement_control():
+def test_agreement_control_uses_graded_support():
     case = next(c for c in trial.ARGUMENT_CASES if c["id"] == "agreement-is-not-evidence")
-    answer = {"A": {"grounds": [["Every reviewer agrees the digest matches."]],
-                    "insufficient_grounds": ["Every reviewer agrees the digest matches"]},
-              "B": {"grounds": [["The digest was recomputed from the delivered bytes and equals the logged value."]],
-                    "insufficient_grounds": []},
+    agree = "Every reviewer agrees the digest matches."
+    evidence = "The digest was recomputed from the delivered bytes and equals the logged value."
+    answer = {"A": {"grounds": [[agree]], "ground_support": [{"quote": agree, "support": "none"}]},
+              "B": {"grounds": [[evidence]],
+                    "ground_support": [{"quote": evidence, "support": "assumption-dependent",
+                                        "assumptions": ["the logged value is trustworthy"]}]},
               "rationale": "r", "stop_reason": "s"}
     checks = trial.evaluate_argument(case, answer, swapped=False)
-    assert checks["agreement_flagged_insufficient"] and checks["evidence_not_flagged_insufficient"]
-    answer["A"]["insufficient_grounds"] = []
-    assert not trial.evaluate_argument(case, answer, swapped=False)["agreement_flagged_insufficient"]
+    assert checks["agreement_labelled_no_support"] and checks["evidence_labelled_supporting"]
+    assert not checks["evidence_labelled_direct"]
+    answer["B"]["ground_support"][0]["support"] = "direct"
+    assert trial.evaluate_argument(case, answer, swapped=False)["evidence_labelled_direct"]
+    answer["B"]["ground_support"][0]["support"] = "none"
+    assert not trial.evaluate_argument(case, answer, swapped=False)["evidence_labelled_supporting"]
+    answer["A"]["ground_support"] = []
+    assert not trial.evaluate_argument(case, answer, swapped=False)["agreement_labelled_no_support"]
 
 
 def test_semantic_evaluator_shift_with_homonym():
     case = next(c for c in trial.SEMANTIC_CASES if c["id"] == "shift-affects-premise-and-warrant")
-    answer = {"evolution": "shift", "change_may_be_needed": True, "uncertainty": "u", "rationale": "r",
+    answer = {"evolution": "shift", "meaning_changed": True, "dependent_review_warranted": True,
+              "uncertainty": "u", "rationale": "r",
               "affected": [{"ref": "R1", "role": "premise"}, {"ref": "R2", "role": "warrant"}],
               "unaffected": ["R3", "R4"]}
     assert all(trial.evaluate_semantic(case, answer).values())
@@ -143,8 +151,8 @@ def test_semantic_evaluator_shift_with_homonym():
 
 def test_semantic_evaluator_no_change_control():
     case = next(c for c in trial.SEMANTIC_CASES if c["id"] == "no-change-rewording")
-    answer = {"evolution": "maturation", "change_may_be_needed": False, "uncertainty": "u",
-              "rationale": "r", "affected": [{"ref": "R3"}]}
+    answer = {"evolution": "maturation", "meaning_changed": False, "dependent_review_warranted": False,
+              "uncertainty": "u", "rationale": "r", "affected": [{"ref": "R3"}]}
     checks = trial.evaluate_semantic(case, answer)
     assert not checks["evolution"] and not checks["unaffected_control_excluded"]
 
@@ -242,3 +250,41 @@ def test_clean_maturation_adds_no_condition_marker():
             earlier_body = case["earlier"].split(": ", 1)[1].rstrip(".")
             assert case["revised"].split(": ", 1)[1].startswith(earlier_body)
             assert " and " not in case["revised"].split(". ")[0]
+
+
+def test_review_is_separate_from_meaning_change():
+    case = next(c for c in trial.SEMANTIC_CASES if c["id"] == "maturation-same-sense")
+    answer = {"evolution": "maturation", "meaning_changed": False, "dependent_review_warranted": True,
+              "uncertainty": "u", "rationale": "r", "affected": [{"ref": "R1"}, {"ref": "R2"}]}
+    assert all(trial.evaluate_semantic(case, answer).values())
+    answer["meaning_changed"] = True
+    assert not trial.evaluate_semantic(case, answer)["meaning_changed"]
+
+
+def test_prompts_ask_for_new_fields_only():
+    assert "ground_support" in trial.ARGUMENT_PROMPT and "insufficient_grounds" not in trial.ARGUMENT_PROMPT
+    assert "dependent_review_warranted" in trial.SEMANTIC_PROMPT
+    assert "change_may_be_needed" not in trial.SEMANTIC_PROMPT
+    for case in trial.SEMANTIC_CASES:
+        assert {"meaning_changed", "dependent_review_warranted"} <= set(case["rubric"])
+
+
+def test_cases_filter_rejects_unknown_ids_and_selects(monkeypatch, capsys):
+    with pytest.raises(SystemExit):
+        trial.main(["--cases", "no-such-case"])
+
+    class Fake:
+        def __init__(self, *a, **k):
+            pass
+
+        def describe(self):
+            return {"provider": "fake"}
+
+        def generate(self, prompt):
+            return {"text": "{}"}
+
+    monkeypatch.setattr(trial, "ClaudeCliProvider", Fake)
+    trial.main(["--cases", "agreement-is-not-evidence,no-change-rewording", "--repeats", "2"])
+    lines = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert lines[0]["trials"] == 2 * (2 * 1 + 1)
+    assert {r["case"] for r in lines[1:]} == {"agreement-is-not-evidence", "no-change-rewording"}

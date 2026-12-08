@@ -1,0 +1,81 @@
+{
+  "model": "claude-opus-5-5",
+  "provider": "Anthropic (Claude Code CLI, headless)",
+  "trials": 21,
+  "cost_usd": 0.323,
+  "input_tokens": 21724,
+  "output_tokens": 11210,
+  "wall_s": 137.2,
+  "errors": [],
+  "checks": {
+    "maturation-same-sense": {
+      "evolution": "3/3",
+      "meaning_changed": "3/3",
+      "dependent_review_warranted": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3",
+      "dependents_identified": "3/3"
+    },
+    "refinement-adds-condition": {
+      "evolution": "3/3",
+      "meaning_changed": "3/3",
+      "dependent_review_warranted": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3",
+      "dependents_identified": "3/3"
+    },
+    "shift-affects-premise-and-warrant": {
+      "evolution": "3/3",
+      "meaning_changed": "3/3",
+      "dependent_review_warranted": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3",
+      "dependents_identified": "3/3",
+      "roles": "3/3",
+      "homonym_excluded": "3/3"
+    },
+    "no-change-rewording": {
+      "evolution": "3/3",
+      "meaning_changed": "3/3",
+      "dependent_review_warranted": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3"
+    },
+    "shift-with-no-dependent-reference": {
+      "evolution": "3/3",
+      "meaning_changed": "3/3",
+      "dependent_review_warranted": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3"
+    },
+    "maturation-second-term": {
+      "evolution": "3/3",
+      "meaning_changed": "3/3",
+      "dependent_review_warranted": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3",
+      "dependents_identified": "3/3"
+    },
+    "shift-second-term-with-homonym": {
+      "evolution": "3/3",
+      "meaning_changed": "3/3",
+      "dependent_review_warranted": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3",
+      "dependents_identified": "3/3",
+      "roles": "3/3",
+      "homonym_excluded": "3/3"
+    }
+  },
+  "rubric_basis": {
+    "refinement-adds-condition": "revised-after-run-1"
+  },
+  "symmetry_consistent": {}
+}

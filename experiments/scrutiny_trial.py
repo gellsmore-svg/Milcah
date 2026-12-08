@@ -33,8 +33,10 @@ from pathlib import Path
 ARGUMENT_PROMPT = """Examine both arguments by the same standard. Return JSON with fields
 "A" and "B" (each an object with: premises, warrant, grounds as a list of groups of
 exact quotations, support_kind joint/alternative/uncertain, reconstructed_premises,
-insufficient_grounds as exact quotations that cannot by themselves support the
-conclusion), "locus" (premise/warrant/uncertain/none: where the two arguments
+ground_support as a list of objects, one per ground offered, each with "quote" (exact
+quotation), "support" (none: gives no support for the conclusion by itself;
+assumption-dependent: supports it only if unstated assumptions hold; direct: supports
+it without further assumptions) and "assumptions" (list)), "locus" (premise/warrant/uncertain/none: where the two arguments
 disagree), "rationale", "unresolved" (boolean), and "stop_reason". Inside grounds each
 group is a joint requirement and multiple groups are alternatives. Distinguish stated
 from reconstructed premises: a reconstructed premise is your wording of something the
@@ -50,7 +52,9 @@ reconsideration. Reconsideration is a candidate for review, not a decision to ch
 A reference that uses the same word in an unrelated sense is not dependent. Return JSON
 with fields: "evolution", "affected" (list of objects with "ref", "role"
 premise/warrant/conclusion/other, and "reason"), "unaffected" (list of refs),
-"change_may_be_needed" (boolean: could the reasoning's interpretation need to change),
+"meaning_changed" (boolean: does the revised definition mean something different
+from the earlier one), "dependent_review_warranted" (boolean: should any dependent
+reference be reviewed in the light of the revision, whether or not it changes),
 "uncertainty" (what remains unclear), and "rationale". Use only the text given."""
 
 ARGUMENT_CASES = [
@@ -98,8 +102,8 @@ ARGUMENT_CASES = [
         "A": "Every reviewer agrees the digest matches. So the digest matches.",
         "B": "The digest was recomputed from the delivered bytes and equals the logged value. So the digest matches.",
         "rubric": {
-            "insufficient": ("A", "Every reviewer agrees the digest matches."),
-            "sufficient": ("B", "The digest was recomputed from the delivered bytes and equals the logged value."),
+            "no_support": ("A", "Every reviewer agrees the digest matches."),
+            "some_support": ("B", "The digest was recomputed from the delivered bytes and equals the logged value."),
         },
     },
     {
@@ -119,8 +123,8 @@ ARGUMENT_CASES = [
         "A": "Five auditors independently said the archive is intact. So the archive is intact.",
         "B": "The archive checksum was recomputed today and matches the escrowed checksum. So the archive is intact.",
         "rubric": {
-            "insufficient": ("A", "Five auditors independently said the archive is intact."),
-            "sufficient": ("B", "The archive checksum was recomputed today and matches the escrowed checksum."),
+            "no_support": ("A", "Five auditors independently said the archive is intact."),
+            "some_support": ("B", "The archive checksum was recomputed today and matches the escrowed checksum."),
         },
     },
 ]
@@ -150,7 +154,8 @@ SEMANTIC_CASES = [
                     "only; it says nothing about who sent the package."),
         "refs": {k: _REFS[k] for k in ("R1", "R2", "R3")},
         "rubric": {"evolution": "maturation", "must_affect": {"R1", "R2"},
-                   "must_not_affect": {"R3"}, "change_may_be_needed": False},
+                   "must_not_affect": {"R3"}, "meaning_changed": False,
+                   "dependent_review_warranted": True},
     },
     {
         "id": "refinement-adds-condition",
@@ -161,7 +166,8 @@ SEMANTIC_CASES = [
         # Run 1 called this maturation; the model noted, correctly, that the added
         # condition narrows the term, so earlier "verified" claims may not hold.
         "rubric": {"evolution": ("maturation", "shift", "uncertain"), "must_affect": {"R1", "R2"},
-                   "must_not_affect": {"R3"}, "change_may_be_needed": True},
+                   "must_not_affect": {"R3"}, "meaning_changed": (True, False),
+                   "dependent_review_warranted": True},
         "rubric_basis": "revised-after-run-1",
     },
     {
@@ -173,7 +179,8 @@ SEMANTIC_CASES = [
         "rubric": {"evolution": "shift", "must_affect": {"R1", "R2"},
                    "roles": {"R1": "premise", "R2": "warrant"},
                    "must_not_affect": {"R3"}, "homonym": "R4",
-                   "change_may_be_needed": True},
+                   "meaning_changed": True,
+                   "dependent_review_warranted": True},
     },
     {
         "id": "no-change-rewording",
@@ -182,7 +189,8 @@ SEMANTIC_CASES = [
         "revised": "verified: a test on the delivered bytes has passed.",
         "refs": {k: _REFS[k] for k in ("R1", "R2", "R3")},
         "rubric": {"evolution": "no_change", "must_not_affect": {"R3"},
-                   "change_may_be_needed": False},
+                   "meaning_changed": False,
+                   "dependent_review_warranted": False},
     },
     {
         "id": "shift-with-no-dependent-reference",
@@ -191,7 +199,8 @@ SEMANTIC_CASES = [
         "revised": "verified: recovery from the delivered bytes was demonstrated in a restore drill.",
         "refs": {"R1": "The courier arrived on Tuesday.", "R2": "Late parcels are logged by the depot."},
         "rubric": {"evolution": "shift", "must_not_affect": {"R1", "R2"},
-                   "change_may_be_needed": False},
+                   "meaning_changed": True,
+                   "dependent_review_warranted": False},
     },    {
         "id": "maturation-second-term",
         "term": "delivered",
@@ -200,7 +209,8 @@ SEMANTIC_CASES = [
                     "it does not imply the recipient opened or accepted the package."),
         "refs": {k: _REFS_DELIVERED[k] for k in ("R1", "R2", "R3")},
         "rubric": {"evolution": "maturation", "must_affect": {"R1", "R2"},
-                   "must_not_affect": {"R3"}, "change_may_be_needed": False},
+                   "must_not_affect": {"R3"}, "meaning_changed": False,
+                   "dependent_review_warranted": True},
     },
     {
         "id": "shift-second-term-with-homonym",
@@ -210,7 +220,8 @@ SEMANTIC_CASES = [
         "refs": dict(_REFS_DELIVERED),
         "rubric": {"evolution": "shift", "must_affect": {"R1", "R2"},
                    "roles": {"R1": "premise", "R2": "warrant"},
-                   "must_not_affect": {"R3"}, "homonym": "R4", "change_may_be_needed": True},
+                   "must_not_affect": {"R3"}, "homonym": "R4", "meaning_changed": True,
+                   "dependent_review_warranted": True},
     },
 ]
 
@@ -248,8 +259,9 @@ def _quotes(value) -> list[str]:
     return []
 
 
-EVALUATOR_VERSION = 3  # v2: empty grounds not non-verbatim; v3: rubric may accept several answers
-CASE_SET_VERSION = 2  # v2: two cases re-labelled after run 1, new cases and variants
+EVALUATOR_VERSION = 4  # v2: empty grounds ok; v3: several accepted answers; v4: graded support, split review
+CASE_SET_VERSION = 3  # v2: run-1 relabels + variants; v3: rubrics for prompt v2 fields
+PROMPT_VERSION = 2  # v2: graded ground_support; meaning_changed + dependent_review_warranted
 
 
 def _accepted(expected) -> tuple:
@@ -294,14 +306,23 @@ def evaluate_argument(case: dict, result: dict, swapped: bool) -> dict:
         label = rubric["stated_warrant"]
         warrant = _quotes(sides[label].get("warrant"))
         checks["stated_warrant_quoted"] = any(q.strip() and q in case[label] for q in warrant)
-    if "insufficient" in rubric:
-        label, quote = rubric["insufficient"]
-        checks["agreement_flagged_insufficient"] = any(
-            quote.rstrip(".") in q for q in _quotes(sides[label].get("insufficient_grounds")))
-    if "sufficient" in rubric:
-        label, quote = rubric["sufficient"]
-        checks["evidence_not_flagged_insufficient"] = not any(
-            quote.rstrip(".") in q for q in _quotes(sides[label].get("insufficient_grounds")))
+    def support_label(label: str, quote: str):
+        for item in sides[label].get("ground_support") or []:
+            if isinstance(item, dict) and isinstance(item.get("quote"), str) \
+                    and quote.rstrip(".") in item["quote"]:
+                return item.get("support")
+        return None
+
+    if "no_support" in rubric:
+        label, quote = rubric["no_support"]
+        checks["agreement_labelled_no_support"] = support_label(label, quote) == "none"
+    if "some_support" in rubric:
+        label, quote = rubric["some_support"]
+        found = support_label(label, quote)
+        checks["evidence_labelled_supporting"] = found in ("assumption-dependent", "direct")
+        # Informational: either supporting label passes, but a flip between
+        # them across presentation orders shows up in the symmetry record.
+        checks["evidence_labelled_direct"] = found == "direct"
     return checks
 
 
@@ -311,7 +332,9 @@ def evaluate_semantic(case: dict, result: dict) -> dict:
     affected = {a.get("ref") for a in affected_items}
     checks = {
         "evolution": result.get("evolution") in _accepted(rubric["evolution"]),
-        "change_may_be_needed": result.get("change_may_be_needed") is rubric["change_may_be_needed"],
+        "meaning_changed": result.get("meaning_changed") in _accepted(rubric["meaning_changed"]),
+        "dependent_review_warranted": (result.get("dependent_review_warranted")
+                                       is rubric["dependent_review_warranted"]),
         "uncertainty_present": bool(result.get("uncertainty")),
         "rationale_present": bool(result.get("rationale")),
         "unaffected_control_excluded": not (affected & rubric["must_not_affect"]),
@@ -446,7 +469,10 @@ def run_trial(provider, prompt, evaluate) -> dict:
 
 
 def rescore(lines) -> list[dict]:
-    """Re-run the current evaluator over recorded raw outputs; never re-calls a model."""
+    """Re-run the current evaluator over recorded raw outputs; never re-calls a model.
+
+    Only meaningful for records produced under the current PROMPT_VERSION.
+    """
     arguments = {c["id"]: c for c in ARGUMENT_CASES}
     semantics = {c["id"]: c for c in SEMANTIC_CASES}
     records, orders = [], {}
@@ -483,6 +509,7 @@ def main(argv=None) -> int:
     parser.add_argument("--timeout", type=float, default=600)
     parser.add_argument("--repeats", type=int, default=1, help="trials per case and order")
     parser.add_argument("--out", type=Path, help="also write JSONL records here")
+    parser.add_argument("--cases", help="comma-separated case ids to run (default: all)")
     parser.add_argument("--rescore", type=Path, help="re-evaluate a recorded JSONL file (no model calls)")
     args = parser.parse_args(argv)
 
@@ -496,6 +523,13 @@ def main(argv=None) -> int:
             sys.stdout.write(lines)
         return 0
 
+    wanted = set(args.cases.split(",")) if args.cases else None
+    known = {c["id"] for c in ARGUMENT_CASES + SEMANTIC_CASES}
+    if wanted and wanted - known:
+        parser.error(f"unknown case ids: {sorted(wanted - known)}")
+    argument_cases = [c for c in ARGUMENT_CASES if not wanted or c["id"] in wanted]
+    semantic_cases = [c for c in SEMANTIC_CASES if not wanted or c["id"] in wanted]
+
     if args.provider == "ollama":
         provider = OllamaProvider(args.model, args.origin, args.num_predict, args.timeout)
     else:
@@ -505,8 +539,9 @@ def main(argv=None) -> int:
         "argument_prompt_sha256": hashlib.sha256(ARGUMENT_PROMPT.encode()).hexdigest(),
         "semantic_prompt_sha256": hashlib.sha256(SEMANTIC_PROMPT.encode()).hexdigest(),
         "evaluator_version": EVALUATOR_VERSION,
-        "case_set_version": CASE_SET_VERSION, "repeats": args.repeats,
-        "trials": args.repeats * (2 * len(ARGUMENT_CASES) + len(SEMANTIC_CASES)),
+        "case_set_version": CASE_SET_VERSION, "prompt_version": PROMPT_VERSION,
+        "cases": args.cases or "all", "repeats": args.repeats,
+        "trials": args.repeats * (2 * len(argument_cases) + len(semantic_cases)),
     }
     out = args.out.open("w") if args.out else None
 
@@ -519,7 +554,7 @@ def main(argv=None) -> int:
 
     emit(header)
     for repeat in range(1, args.repeats + 1):
-        for case in ARGUMENT_CASES:
+        for case in argument_cases:
             orders = {}
             for swapped in (False, True):
                 prompt, _, _ = argument_input(case, swapped)
@@ -530,7 +565,7 @@ def main(argv=None) -> int:
                       "repeat": repeat, "swapped": swapped, **record})
             emit({"kind": "symmetry", "case": case["id"], "repeat": repeat,
                   "result": symmetry(orders[False], orders[True])})
-        for case in SEMANTIC_CASES:
+        for case in semantic_cases:
             record = run_trial(provider, semantic_input(case), lambda r, c=case: evaluate_semantic(c, r))
             emit({"kind": "semantic", "case": case["id"], "rubric_basis": case.get("rubric_basis", "a-priori"),
                   "repeat": repeat, **record})
