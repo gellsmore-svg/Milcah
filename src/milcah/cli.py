@@ -542,6 +542,22 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_consult(args: argparse.Namespace) -> int:
+    from milcah.consult import consult, validate_consult_result
+    from milcah.routes import ClaudeCliRoute
+
+    raw = sys.stdin.read() if args.request == "-" else Path(args.request).read_text(encoding="utf-8")
+    request = json.loads(raw)
+    route = ClaudeCliRoute(args.claude_model) if args.claude_model else None
+    result = consult(request, route)
+    if isinstance(request, dict) and result["stop"]["reason"] != "invalid_request":
+        result["validation_errors"] = validate_consult_result(result, request)
+    if route is not None and args.record:
+        Path(args.record).write_text(json.dumps(route.calls, indent=2), encoding="utf-8")
+    print(json.dumps(result, indent=2))
+    return 0 if not result.get("validation_errors") else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="milcah", description=PURPOSE)
     parser.add_argument("--version", action="version", version=f"milcah {__version__}")
@@ -685,6 +701,19 @@ def main(argv: list[str] | None = None) -> int:
     p_serve.add_argument("--mongo-db", default="milcah_dev",
                          help="MongoDB database for --store mongo.")
     p_serve.set_defaults(func=_cmd_serve)
+
+    p_consult = sub.add_parser(
+        "consult",
+        help="Scrutinise a proposition group (milcah.consult/1): grounded relations, dissonance, "
+             "unknowns; evidence only, never adoption.",
+    )
+    p_consult.add_argument("request", help="Request JSON file, or '-' for stdin.")
+    p_consult.add_argument("--claude-model", default=None,
+                           help="Opt-in route: run the one model call through the already-authorised headless "
+                                "Claude Code CLI with this model. Without a route the result stops with "
+                                "provider_unavailable.")
+    p_consult.add_argument("--record", default=None, help="Also write the raw model I/O for each call to this file.")
+    p_consult.set_defaults(func=_cmd_consult)
 
     p_specialist = sub.add_parser(
         "specialist",
