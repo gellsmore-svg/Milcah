@@ -112,10 +112,11 @@ def rescore(lines) -> list[dict]:
 
 
 def main(argv=None) -> int:
-    from milcah.routes import ClaudeCliRoute
+    from milcah.routes import ClaudeCliRoute, CodexCliRoute
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--model", default="claude-opus-5-5")
+    parser.add_argument("--provider", choices=("claude", "codex"), default="claude")
+    parser.add_argument("--model")
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--rescore", type=Path, help="rescore a recorded JSONL file (no model calls)")
@@ -130,15 +131,19 @@ def main(argv=None) -> int:
     commit = subprocess.run(["git", "-C", str(_REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     dirty = bool(subprocess.run(["git", "-C", str(_REPO), "status", "--porcelain", "--", "src", "examples"],
                                 capture_output=True, text=True).stdout.strip())
-    version = subprocess.run(["claude", "--version"], capture_output=True, text=True).stdout.strip()
+    route_type, default_model = (
+        (CodexCliRoute, "gpt-6.2-sol") if args.provider == "codex" else (ClaudeCliRoute, "claude-opus-5-5")
+    )
+    model = args.model or default_model
+    version = subprocess.run([args.provider, "--version"], capture_output=True, text=True).stdout.strip()
     with args.out.open("w") as out:
         out.write(json.dumps({"kind": "header", "milcah_commit": commit, "uncommitted_changes": dirty,
-                              "model": args.model, "route": "milcah.routes.ClaudeCliRoute (isolated headless CLI)",
+                              "model": model, "route": f"milcah.routes.{route_type.__name__} (isolated headless CLI)",
                               "provider_version": version, "case_set_version": CASE_SET_VERSION,
                               "repeats": args.repeats}) + "\n")
         for repeat in range(1, args.repeats + 1):
             for case in CASES:
-                route = ClaudeCliRoute(args.model)
+                route = route_type(model)
                 ledger = HeldStatements(case["held"])
                 started = time.monotonic()
                 outcome = ledger.consider("c1", case["candidate"], route)

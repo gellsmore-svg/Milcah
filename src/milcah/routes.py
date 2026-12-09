@@ -46,3 +46,45 @@ class ClaudeCliRoute:
                            "output_tokens": usage.get("output_tokens"), "cost_usd": raw.get("total_cost_usd"),
                            "prompt": prompt, "raw": raw.get("result")})
         return raw.get("result") or ""
+
+
+class CodexCliRoute:
+    """Opt-in isolated model-under-test using the existing Codex ChatGPT login."""
+
+    def __init__(self, model: str, *, timeout: float = 180) -> None:
+        import os
+
+        self.model, self.timeout = model, timeout
+        self.calls: list[dict] = []
+        self.env = {key: value for key, value in os.environ.items() if key != "OPENAI_API_KEY"}
+        login = subprocess.run(["codex", "login", "status"], env=self.env, capture_output=True, text=True,
+                               timeout=10)
+        if login.returncode or "using ChatGPT" not in login.stdout + login.stderr:
+            raise OSError("Codex ChatGPT login required for this route")
+
+    def __call__(self, prompt: str) -> str:
+        model_input = EXTRACTION_SYSTEM + " Do not use tools or read files.\n\n" + prompt
+        record = {"model": self.model, "effort": "low", "prompt": model_input}
+        self.calls.append(record)
+        try:
+            with tempfile.TemporaryDirectory(prefix="milcah-codex-") as cwd:
+                done = subprocess.run(
+                    ["codex", "exec", "--json", "--ephemeral", "--ignore-user-config",
+                     "--skip-git-repo-check", "--sandbox", "read-only", "-m", self.model,
+                     "-c", 'approval_policy="never"', "-c", 'model_reasoning_effort="low"', "-"],
+                    input=model_input, capture_output=True, text=True, cwd=cwd, env=self.env,
+                    timeout=self.timeout,
+                )
+            events = [json.loads(line) for line in done.stdout.splitlines() if line]
+            items = [event["item"] for event in events if event["type"] == "item.completed"]
+            if done.returncode or any(item["type"] not in ("agent_message", "reasoning", "error") for item in items):
+                raise OSError("Codex did not finish within the isolated input route")
+            result = "\n".join(item["text"] for item in items if item["type"] == "agent_message")
+            completed = next((event for event in events if event["type"] == "turn.completed"), None)
+            if not completed or not result:
+                raise OSError("Codex returned no completed response")
+            record.update(usage=completed.get("usage"), raw=result)
+            return result
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            record["error"] = str(error)
+            raise
