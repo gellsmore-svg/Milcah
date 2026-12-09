@@ -466,11 +466,12 @@ class ClaudeCliProvider:
     FLAGS = ("--output-format", "json", "--tools", "", "--strict-mcp-config",
              "--disable-slash-commands", "--no-session-persistence", "--setting-sources", "")
 
-    def __init__(self, model, timeout=600, effort=None):
+    def __init__(self, model, timeout=600, effort=None, system_prompt=SYSTEM_PROMPT):
         self.model, self.timeout, self.effort = model, timeout, effort
+        self.system_prompt = system_prompt
 
     def command(self) -> list[str]:
-        cmd = ["claude", "-p", "--model", self.model, *self.FLAGS, "--system-prompt", SYSTEM_PROMPT]
+        cmd = ["claude", "-p", "--model", self.model, *self.FLAGS, "--system-prompt", self.system_prompt]
         if self.effort:
             cmd += ["--effort", self.effort]
         return cmd
@@ -480,7 +481,7 @@ class ClaudeCliProvider:
                                  timeout=30).stdout.strip()
         return {"provider": self.name, "provider_version": version, "model": self.model,
                 "effort": self.effort or "cli default", "temperature": "provider default (not settable)",
-                "system_prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
+                "system_prompt_sha256": hashlib.sha256(self.system_prompt.encode()).hexdigest(),
                 "isolation": "fresh empty cwd; " + " ".join(f or '""' for f in self.FLAGS),
                 "execution": "headless CLI subprocess; Hoglah not used"}
 
