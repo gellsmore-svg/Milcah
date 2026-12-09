@@ -230,3 +230,108 @@ def test_grounded_prompt_asks_for_keys_links_and_occurrences():
                    "reconstructed", "source_quote"):
         assert phrase in prompt
     assert "depends_on" not in build_extraction_prompt(ingest_text("x", title="t"))
+
+
+# --- opt-in rational polarity (M2.2) --------------------------------------------------------- #
+
+def _polar(items, text, **kwargs):
+    import json as _json
+
+    framework = ingest_text(text, title="t")
+    return parse_extraction_response(_json.dumps(items), framework, grounded=True, polarity=True, **kwargs)
+
+
+def test_polarity_is_separate_from_direction_and_relation():
+    text = "The log shows a pass. The second log shows a failure. So release the package."
+    passed, failed, conclusion = _polar([
+        _unit("u1", "observation", "log shows a pass", quote="The log shows a pass."),
+        _unit("u2", "observation", "second log shows a failure", quote="The second log shows a failure."),
+        {**_unit("u3", "conclusion", "So release the package.", quote="So release the package.",
+                 groups=[{"polarity": "supports", "quotes": ["The log shows a pass."]},
+                         {"polarity": "undermines", "quotes": ["The second log shows a failure."]}]),
+         "depends_on": [{"key": "u1", "relation": "evidence", "polarity": "supports"},
+                        {"key": "u2", "relation": "evidence", "polarity": "undermines"}]},
+    ], text)
+    assert conclusion.depends_on == [passed.id, failed.id]
+    assert conclusion.metadata["relations"] == [
+        {"target": passed.id, "relation": "evidence", "polarity": "supports"},
+        {"target": failed.id, "relation": "evidence", "polarity": "undermines"}]
+    assert conclusion.metadata["ground_polarities"] == ["supports", "undermines"]
+    assert conclusion.metadata["ground_groups"] == [["The log shows a pass."], ["The second log shows a failure."]]
+
+
+def test_omitted_link_polarity_is_unknown_and_bad_polarity_is_unresolved():
+    text = "A. B. C."
+    unit, _, _ = _polar([
+        {**_unit("u1", "claim", "A.", quote="A."),
+         "depends_on": [{"key": "u2", "relation": "premise"},
+                        {"key": "u3", "relation": "premise", "polarity": "probably"}]},
+        _unit("u2", "claim", "B.", quote="B."), _unit("u3", "claim", "C.", quote="C."),
+    ], text)
+    assert [r["polarity"] for r in unit.metadata["relations"]] == ["unknown"]
+    assert [e["reason"] for e in unit.metadata["unresolved_links"]] == ["bad_polarity"]
+
+
+def test_missing_ground_is_neither_support_nor_contrary_evidence():
+    text = "The tests pass. The digest has not been checked. The release can proceed."
+    unit, = _polar([{**_unit("u1", "conclusion", "The release can proceed.", quote="The release can proceed.",
+                             groups=[{"polarity": "supports", "quotes": ["The tests pass."]}]),
+                     "missing_grounds": [{"needed": "digest verification",
+                                          "source_quote": "The digest has not been checked."},
+                                         {"needed": "  "}],
+                     "assessment": "Not supported while the digest is unchecked.", "attribution": "author"}], text)
+    assert unit.metadata["ground_groups"] == [["The tests pass."]]
+    assert unit.metadata["missing_grounds"] == [{"needed": "digest verification", "source_span": {
+        "quote": "The digest has not been checked.", "start": 16, "end": 48, "status": "exact",
+        "segment_index": 0}}]
+    assert unit.text == "The release can proceed."
+    assert unit.metadata["assessment"] == "Not supported while the digest is unchecked."
+    assert unit.metadata["attribution"] == "author"
+
+
+def test_polarity_group_with_bad_sign_is_unverified_but_keeps_assessment_apart():
+    unit, = _polar([{**_unit("u1", "claim", "x", groups=[{"polarity": "maybe", "quotes": ["x"]}]),
+                     "attribution": "someone"}], "x")
+    assert unit.metadata["grounding_status"] == "unverified"
+    assert unit.metadata["attribution"] == "unspecified" and unit.metadata["assessment"] is None
+
+
+def test_within_disambiguates_a_repeated_quote_and_revision_is_recorded():
+    from milcah.extraction import locate_quote, source_revision
+
+    text = "Ana says the test passed. Ben says the test passed."
+    assert locate_quote(text, {"quote": "the test passed", "within": "Ben says the test passed"}) == {
+        "quote": "the test passed", "start": 35, "end": 50, "status": "exact"}
+    assert locate_quote(text, {"quote": "the test passed", "within": "says the test passed"})["status"] == "ambiguous"
+    assert locate_quote(text, {"quote": "the test passed", "within": "Cy says the test passed"}) is None
+    assert locate_quote(text, {"quote": "failed", "within": "Ben says the test passed"}) is None
+    unit, = _polar([_unit("u1", "claim", "x", quote="Ana says the test passed.")], text)
+    assert unit.metadata["source_revision"] == source_revision(text)
+    assert source_revision(text).startswith("sha256:") and len(source_revision(text)) == 71
+
+
+def test_whole_document_spans_are_tagged_with_their_segment():
+    text = "First paragraph holds A.\n\nSecond paragraph holds B."
+    unit, = _polar([_unit("u1", "claim", "B", quote="Second paragraph holds B.",
+                          groups=[{"polarity": "supports", "quotes": ["First paragraph holds A."]}])], text)
+    assert unit.metadata["source_span"]["segment_index"] == 1
+    assert unit.metadata["ground_spans"][0][0]["segment_index"] == 0
+
+
+def test_polarity_is_opt_in_and_legacy_grounded_output_is_unchanged():
+    text = "The log shows a pass. So release."
+    items = [_unit("u1", "observation", "pass", quote="The log shows a pass."),
+             _unit("u2", "conclusion", "release", links=[("u1", "premise")], quote="So release.")]
+    import json as _json
+
+    legacy = parse_extraction_response(_json.dumps(items), ingest_text(text, title="t"), grounded=True)
+    assert legacy[1].metadata["relations"] == [{"target": legacy[0].id, "relation": "premise"}]
+    for key in ("ground_polarities", "missing_grounds", "assessment", "attribution", "source_revision"):
+        assert key not in legacy[1].metadata
+    framework = ingest_text(text, title="t")
+    assert "polarity" not in build_extraction_prompt(framework, grounded=True)
+    assert "polarity" not in build_extraction_prompt(framework, polarity=True)  # needs grounded
+    prompt = build_extraction_prompt(framework, grounded=True, polarity=True)
+    for phrase in ('"supports"', '"undermines"', "missing_grounds", "assessment", "attribution", '"within"',
+                   "MUST disambiguate"):
+        assert phrase in prompt

@@ -20,6 +20,7 @@ across types, and a short negation window rejects inverted markers.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from typing import Protocol
@@ -231,12 +232,36 @@ def extract(framework: Framework, extractor: Extractor | None = None) -> list[Re
 _VALID_TYPES = {t.value for t in ReasoningUnitType}
 
 
+_POLARITY_GUIDANCE = (
+    "Rational polarity: every depends_on item also has polarity: \"supports\" (the target is a reason "
+    "to accept this unit), \"undermines\" (the target is a reason to reject or doubt it: contrary "
+    "evidence or a defeater), or \"unknown\" (the excerpt connects them but does not settle which). "
+    "Direction and relation stay as above; polarity is separate. Write each ground group as "
+    '{"polarity": "supports" | "undermines" | "unknown", "quotes": [exact substrings needed jointly]}; '
+    "separate groups are independent alternatives. A statement that a needed ground is absent, "
+    "unchecked or not yet available is neither support nor contrary evidence: do not put it in a "
+    'ground group; list it in missing_grounds as {"needed": <short description>, "source_quote": '
+    "<exact substring or null>}. Use missing_grounds [] where nothing needed is missing.\n"
+    "Keep the author's proposition separate from your assessment. text states the proposition as "
+    "the author (or the person the author reports) asserts it, even if it is unsupported or wrong; "
+    "never add your judgement to text. Put any judgement of its support in assessment (a short "
+    "string, or null). attribution is \"author\" (the author asserts it), \"reported\" (the author "
+    "reports someone else asserting it) or \"reconstruction\" (implicit; your wording).\n"
+    "Before replying, check every quotation (source_quote and every ground or missing-ground "
+    "quote): if it occurs more than once in the text you MUST disambiguate it, either as "
+    '{"quote": ..., "occurrence": n} or as {"quote": ..., "within": <a longer exact substring that '
+    'contains the quote and occurs only once>}.\n\n'
+)
+
+
 def build_extraction_prompt(
     framework: Framework, *, text: str | None = None, grounded: bool = False,
+    polarity: bool = False,
 ) -> str:
     """Build the extraction prompt. By default it covers the whole framework; pass
     `text` (a single segment's text) to extract from just that excerpt — the basis
-    of per-segment extraction."""
+    of per-segment extraction. `polarity` (opt-in, needs `grounded`) adds typed
+    rational polarity, missing grounds and proposition/assessment separation."""
     type_list = ", ".join(t.value for t in ReasoningUnitType)
     body = text if text is not None else framework.raw_text
     scope = "EXCERPT of the framework" if text is not None else "FRAMEWORK"
@@ -257,6 +282,8 @@ def build_extraction_prompt(
         "counting from 1 in reading order.\n\n"
         if grounded else ""
     )
+    if grounded and polarity:
+        grounding += _POLARITY_GUIDANCE
     return (
         f"Extract the units of reasoning from the {scope} below. For each unit, "
         "give its type and its text.\n"
@@ -285,6 +312,7 @@ def _extract_json_array(text: str):
 
 def parse_extraction_response(
     text: str, framework: Framework, *, segment_index: int | None = None, grounded: bool = False,
+    polarity: bool = False,
 ) -> list[ReasoningUnit]:
     """Parse an LLM extraction response into reasoning units (hostile input:
     malformed entries are skipped, unknown types dropped). `segment_index` tags
@@ -296,6 +324,8 @@ def parse_extraction_response(
     source = framework.raw_text
     if grounded and segment_index is not None:
         source = next((segment.text for segment in framework.segments if segment.index == segment_index), "")
+    polarity = grounded and polarity
+    bounds = _segment_bounds(framework) if polarity and segment_index is None else None
     units: list[ReasoningUnit] = []
     keyed: list[tuple[ReasoningUnit, dict]] = []
     for item in data:
@@ -311,19 +341,55 @@ def parse_extraction_response(
             text=unit_text,
             segment_index=segment_index,
             markers=["llm"],
-            metadata=_grounded_metadata(item, source) if grounded else None,
+            metadata=_grounded_metadata(item, source, polarity=polarity) if grounded else None,
         )
+        if polarity:
+            unit.metadata["source_revision"] = source_revision(source)
+            if bounds is not None:
+                _tag_span_segments(unit.metadata, bounds)
         units.append(unit)
         keyed.append((unit, item))
     if grounded:
-        _resolve_links(keyed)
+        _resolve_links(keyed, polarity=polarity)
     return units
 
 
 _RELATIONS = ("premise", "warrant", "evidence")
+POLARITIES = ("supports", "undermines", "unknown")
+ATTRIBUTIONS = ("author", "reported", "reconstruction")
 
 
-def _resolve_links(keyed: list[tuple[ReasoningUnit, dict]]) -> None:
+def source_revision(source: str) -> str:
+    """Content revision of the exact text offsets refer to (sha256 of its UTF-8)."""
+    return "sha256:" + hashlib.sha256(source.encode("utf-8")).hexdigest()
+
+
+def _segment_bounds(framework: Framework) -> list[tuple[int, int, int]]:
+    """(start, end, segment index) of each segment inside raw_text, in order;
+    segments that cannot be found verbatim are skipped."""
+    bounds, at = [], 0
+    for segment in framework.segments:
+        start = framework.raw_text.find(segment.text, at)
+        if start == -1:
+            continue
+        bounds.append((start, start + len(segment.text), segment.index))
+        at = start + len(segment.text)
+    return bounds
+
+
+def _tag_span_segments(metadata: dict, bounds: list[tuple[int, int, int]]) -> None:
+    def tag(span):
+        if isinstance(span, dict) and isinstance(span.get("start"), int):
+            span["segment_index"] = next((i for s, e, i in bounds if s <= span["start"] < e), None)
+    tag(metadata.get("source_span"))
+    for group in metadata.get("ground_spans") or []:
+        for span in group:
+            tag(span)
+    for missing in metadata.get("missing_grounds") or []:
+        tag(missing.get("source_span"))
+
+
+def _resolve_links(keyed: list[tuple[ReasoningUnit, dict]], *, polarity: bool = False) -> None:
     """Turn reply-local keys into directed, typed edges between parsed units.
 
     Valid links become `depends_on` ids plus `metadata["relations"]`. Anything
@@ -346,14 +412,20 @@ def _resolve_links(keyed: list[tuple[ReasoningUnit, dict]]) -> None:
         for link in links:
             target_key = link.get("key") if isinstance(link, dict) else None
             relation = link.get("relation") if isinstance(link, dict) else None
+            sign = link.get("polarity", "unknown") if isinstance(link, dict) else None
             target = by_key.get(target_key) if isinstance(target_key, str) else None
             reason = ("unknown_key" if target is None else "duplicate_key" if target_key in duplicate
                       else "self_link" if target is unit else "bad_relation" if relation not in _RELATIONS
+                      else "bad_polarity" if polarity and sign not in POLARITIES
                       else None)
             if reason:
                 unresolved.append({"link": link, "reason": reason})
                 continue
-            relations.append({"target": target.id, "relation": relation})
+            edge = {"target": target.id, "relation": relation}
+            if polarity:
+                # An omitted polarity is "unknown", never assumed to be support.
+                edge["polarity"] = sign
+            relations.append(edge)
             if target.id not in unit.depends_on:
                 unit.depends_on.append(target.id)
         if relations:
@@ -365,15 +437,28 @@ def _resolve_links(keyed: list[tuple[ReasoningUnit, dict]]) -> None:
 def locate_quote(source: str, quote: object) -> dict | None:
     """Resolve a quotation to exact offsets in `source`.
 
-    `quote` is a string or {"quote": str, "occurrence": n}. Returns
-    {"quote", "start", "end", "status"} where status is "exact", or "ambiguous"
-    (repeated text and no occurrence given; start/end None). None if not found."""
-    occurrence = None
+    `quote` is a string, {"quote": str, "occurrence": n} or {"quote": str,
+    "within": longer}, where `longer` contains the quote and occurs exactly once.
+    Returns {"quote", "start", "end", "status"} where status is "exact", or
+    "ambiguous" (repeated text not disambiguated; start/end None). None if not
+    found or if the disambiguation itself is wrong."""
+    occurrence = within = None
     if isinstance(quote, dict):
         occurrence = quote.get("occurrence")
+        within = quote.get("within")
         quote = quote.get("quote")
     if not isinstance(quote, str) or not quote:
         return None
+    if isinstance(within, str) and within:
+        anchor = locate_quote(source, within)
+        inner = within.find(quote)
+        if anchor is None or inner == -1:
+            return None
+        if anchor["status"] != "exact" or within.find(quote, inner + 1) != -1:
+            return {"quote": quote, "start": None, "end": None, "status": "ambiguous",
+                    "occurrences": source.count(quote)}
+        start = anchor["start"] + inner
+        return {"quote": quote, "start": start, "end": start + len(quote), "status": "exact"}
     starts, at = [], source.find(quote)
     while at != -1:
         starts.append(at)
@@ -391,23 +476,62 @@ def locate_quote(source: str, quote: object) -> dict | None:
     return {"quote": quote, "start": start, "end": start + len(quote), "status": "exact"}
 
 
-def _grounded_metadata(item: dict, source: str) -> dict:
+def _split_groups(groups: object, polarity: bool) -> tuple[list | None, list | None]:
+    """Ground groups as (quote lists, polarities). Legacy list groups carry no
+    polarity ("unspecified"); in polarity mode a group may be {"polarity", "quotes"}."""
+    if not isinstance(groups, list):
+        return None, None
+    quotes, signs = [], []
+    for group in groups:
+        sign = "unspecified"
+        if polarity and isinstance(group, dict):
+            sign = group.get("polarity")
+            if sign not in POLARITIES:
+                return None, None
+            group = group.get("quotes")
+        if not isinstance(group, list) or not group:
+            return None, None
+        quotes.append(group)
+        signs.append(sign)
+    return quotes, signs
+
+
+def _missing_grounds(value: object, source: str) -> list[dict]:
+    missing = []
+    for entry in value if isinstance(value, list) else []:
+        if not isinstance(entry, dict) or not isinstance(entry.get("needed"), str) or not entry["needed"].strip():
+            continue
+        record = {"needed": entry["needed"].strip()}
+        quote = entry.get("source_quote")
+        if quote not in (None, ""):
+            record["source_span"] = locate_quote(source, quote)
+            if record["source_span"] is None:
+                record["source_status"] = "quote_not_found"
+        missing.append(record)
+    return missing
+
+
+def _grounded_metadata(item: dict, source: str, *, polarity: bool = False) -> dict:
     role = item.get("source_role")
     warrant = item.get("warrant_status")
-    groups = item.get("ground_groups")
+    groups, signs = _split_groups(item.get("ground_groups"), polarity)
     spans = None
-    if isinstance(groups, list) and all(isinstance(group, list) and group for group in groups):
+    if groups is not None:
         spans = [[locate_quote(source, quote) for quote in group] for group in groups]
     if (role not in ("observation", "testimony", "popularity", "warrant", "inference")
             or warrant not in ("explicit", "reconstructed", "absent")
             or spans is None
             or any(span is None for group in spans for span in group)):
-        return {"grounding_status": "unverified"}
+        return _polarity_fields({"grounding_status": "unverified"}, item, source) if polarity else {
+            "grounding_status": "unverified"}
     metadata = {
         "source_role": role, "warrant_status": warrant,
         "ground_groups": [[span["quote"] for span in group] for group in spans],
     }
     metadata["ground_spans"] = spans
+    if polarity:
+        metadata["ground_polarities"] = signs
+        _polarity_fields(metadata, item, source)
     reconstructed = item.get("reconstructed")
     if isinstance(reconstructed, bool):
         metadata["reconstructed"] = reconstructed
@@ -420,4 +544,15 @@ def _grounded_metadata(item: dict, source: str) -> dict:
         metadata["source_span"] = located
         if located is None:
             metadata["source_status"] = "quote_not_found"
+    return metadata
+
+
+def _polarity_fields(metadata: dict, item: dict, source: str) -> dict:
+    """Missing grounds, assessment and attribution: kept apart from the unit text
+    so the author's proposition is never rewritten with a judgement."""
+    metadata["missing_grounds"] = _missing_grounds(item.get("missing_grounds"), source)
+    assessment = item.get("assessment")
+    metadata["assessment"] = assessment.strip() if isinstance(assessment, str) and assessment.strip() else None
+    attribution = item.get("attribution")
+    metadata["attribution"] = attribution if attribution in ATTRIBUTIONS else "unspecified"
     return metadata
