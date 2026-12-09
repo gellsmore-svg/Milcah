@@ -81,6 +81,35 @@ The tranche exit asks that Abigail can consult Milcah on a conflicting new state
 
 The Keturah capability is declared, but no installed host has discovered or invoked it. Placement is not exercised by either harness. Cross-paragraph links are scored only in the whole-document path; per-segment extraction still cannot link across segments. Temperature cannot be set on this route, so variation is sampled by repeats.
 
+## Direct conflict link (`562e4a0`)
+
+Run 1 never linked opposed conclusions directly (0/3). With `polarity=True` the extractor may now record `{"relation": "conflicts"}` between two units that cannot both be accepted, separate from any undermining reasons. A conflict is always `undermines`; any other polarity is left unresolved, and the relation is rejected outside polarity mode. `consult` reports it as dissonance with basis `conflict`.
+
+**Key v2, committed and pushed before running.** It has 12 cases:
+- The two-speaker case now requires a direct conflict link.
+- A new cross-paragraph contradiction case requires one: the vendor reports all forty units updated, while the site log shows unit 12 never was.
+- Two controls must not get one: safe on staging versus unsafe on production, and a bridge open on Monday versus closed on Tuesday.
+
+*Disclosed:* links that run 1 showed to be rational are now **allowed**: one speaker's reason undermining the other's claim, and the two test reports conflicting. Allowed links are neither required nor counted false. I chose them after seeing run 1.
+
+Both arms use the same model and the same key, at 36 calls each with 0 errors. The comparison arm is the previous polarity extractor, exported from `17f3102`.
+
+| | Conflict link (`562e4a0`) | Previous (`17f3102`) |
+|---|---|---|
+| Direct conflict link where required | **6/6** | 0/6 |
+| False conflict on the two controls | 0/6 | 0/6 |
+| Explicit dissonance | 9/9 | 6/9 |
+| Expected links / polarity correct | 48/48 / 45/48 | 48/48 / 45/48 |
+| False anchored links | **2** | 0 |
+| Unanchored links (not scored) | 42 | 43 |
+| Forbidden ground as support / verdicts in text | 0 / 0 | 0 / 0 |
+| Mean input / output tokens; median wall | 1,926 / 984; 8.5 s | 1,776 / 1,050; 8.6 s |
+| Cost | $0.97 | $0.90 |
+
+**Side effect.** In 2 of 3 missing-support trials, the conflict-aware prompt also linked "Nobody has verified the signature yet" straight to the conclusion as `evidence`/`undermines`. That was on top of recording it as a missing ground. Absence is then encoded twice, once as a missing ground and once as contrary evidence, which blurs the distinction the owner asked for. The previous prompt did not do this on the same key. The 3 polarity misses are identical in both arms: the unmet rule is typed as undermining shipping.
+
+Next, I propose telling the model that a statement of absence is never contrary evidence, then re-running on a fresh precommitted key. Re-running this key after tuning on it would overfit.
+
 ## IOMR amendment through SCL
 
 `design-work/product-iomr/iomr-amendment-m2-2026-12-09.py` called `update_proposal` through the SCL service at main `bd790714bd22462d1a85c95bc1c39e0235bffcef`. That revision is a verified successor of the reviewed `a84347d`, differing only in `AGENTS.md` and `BUILD-NEXT.md`. The script read the live proposal and checked both expected revisions before writing. The identical amendment was rehearsed first on a scratch copy.
