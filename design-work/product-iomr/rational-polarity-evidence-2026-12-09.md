@@ -81,6 +81,34 @@ The tranche exit asks that Abigail can consult Milcah on a conflicting new state
 
 The Keturah capability is declared, but no installed host has discovered or invoked it. Placement is not exercised by either harness. Cross-paragraph links are scored only in the whole-document path; per-segment extraction still cannot link across segments. Temperature cannot be set on this route, so variation is sampled by repeats.
 
+## IOMR amendment through SCL
+
+`design-work/product-iomr/iomr-amendment-m2-2026-12-09.py` called `update_proposal` through the SCL service at main `bd790714bd22462d1a85c95bc1c39e0235bffcef`. That revision is a verified successor of the reviewed `a84347d`, differing only in `AGENTS.md` and `BUILD-NEXT.md`. The script read the live proposal and checked both expected revisions before writing. The identical amendment was rehearsed first on a scratch copy.
+
+| | |
+|---|---|
+| Proposal | `proposal-2fcadc68b8f220ff1975a940`, state `proposed`, approval not verified |
+| Base model revision | `67ab9b579b58ca991bdcec86e04f6467fec5a4e1ea73cbcffb80270ef0f1d610` (unchanged; canonical records still empty) |
+| Proposal revision | `bb70b6c7…` → `f86851ed647c5c1b0a1b651ada5966ff36710ac90c2e7f107e09022e4b848862` |
+| Candidate revision (preview) | `7fd62bc3a815cba8c13b1f2e89f0132eaf79019244c15a37309a0d00eeb80f97` |
+| Validation | `validate_proposal` valid, 0 findings; `validate_model` valid; preview 0 destructive changes; required approval: reviewer |
+| Changes | 73 → 91 |
+
+The 18 added changes are:
+
+- four sources: the M1/M2 owner direction at `888bb02`, and the three evidence documents at their commits;
+- four owner-stated requirements, each traced with `specifies` to existing interactions and constrained by the stated scrutiny boundary:
+  - `requirement-typed-rational-relations`
+  - `requirement-original-proposition-preserved`
+  - `requirement-exact-source-occurrence`
+  - `requirement-consumer-receives-evidence-not-adoption`
+- nine relationships;
+- open question OQ-005, the testimony vs consensus policy.
+
+Five existing requirements gained evidence references, and OQ-001's context records the consult gap. Each new requirement states its acceptance and its known gaps. Requirements are evidenced as partially realised, not fulfilled.
+
+`get_intent_coverage` shows all four intents traceable, with no local open-question blockers. OQ-001 blocks collective integration only. OQ-005 blocks `testimony-evidence-policy`, not a requirement, because no requirement yet encodes that policy. `product_ready` is false only because the chain records are uncommitted. Nothing is approved, committed or adopted.
+
 ## Reproduce
 
 ```sh
