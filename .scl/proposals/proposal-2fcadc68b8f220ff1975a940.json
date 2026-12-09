@@ -1178,6 +1178,100 @@
         "Resolution": "",
         "Evidence": "live-scrutiny-evidence-2026-12-08:design-work/product-iomr/live-scrutiny-evidence-2026-12-08.md#Open question for the owner, with working recommendation"
       }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "focused-inquiry-scrutiny-20261209",
+        "path": "design-work/product-iomr/focused-inquiry-scrutiny-20261209.md",
+        "ref": "9118416f3684a3aa5af5153934c5bceccbf588fd"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "position-coherence-owner-20261209",
+        "path": "design-work/product-iomr/POSITION-COHERENCE-20261209.md",
+        "ref": "903d004b00a0d5ac9e4e8ceffe139357b8dfbbb0"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-scrutinise-substantiation-independently",
+        "type": "Requirement",
+        "name": "Scrutinise substantiation independently of dissonance",
+        "description": "Milcah SHALL identify applicable grounded coherence factors and warrants along consequential reasoning transitions, retaining explicit dissonance independently of gaps in substantive support and unknown assessment coverage. A lack of detected contradiction SHALL NOT imply adequate substantiation or truth, nor shall waypoint count establish warrant.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "position-coherence-owner-20261209:design-work/product-iomr/POSITION-COHERENCE-20261209.md#Milcah-specific boundary",
+            "focused-inquiry-scrutiny-20261209:design-work/product-iomr/focused-inquiry-scrutiny-20261209.md#Milcah scrutiny and focused inquiry"
+          ],
+          "acceptance": "On a precommitted holdout distinguish well-supported discordant, speculative concordant, substantively concordant within assessed scope and incomplete assessment. Return exact grounds, gaps and contrary factors independently; show a new ground fills one transition without resolving a separate conflict.",
+          "gaps": "Structural projection and deterministic evidence present. Live evaluation of substantive grounding, contrary factors, and missed relationships remains open."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutinise-substantiation-independently-specifies-model-inspect-reasoning",
+        "type": "specifies",
+        "from": "requirement-scrutinise-substantiation-independently",
+        "to": "model-inspect-reasoning",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutinise-substantiation-independently-specifies-model-report-scrutiny",
+        "type": "specifies",
+        "from": "requirement-scrutinise-substantiation-independently",
+        "to": "model-report-scrutiny",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-scrutiny-does-not-confer-commitment",
+        "type": "Requirement",
+        "name": "Scrutiny does not decide commitment or authority",
+        "description": "Milcah SHALL return bounded advisory scrutiny of the participant's position, its reasoning transitions, gaps, dissonance and applicable scope without deciding the participant's commitment, replacing their position or conferring governing authority. A proposed purpose-relative sufficiency assessment remains a candidate policy, not a universal threshold. Preserve findings and gaps useful for assessing a discriminating inquiry within the stated purpose. Distinguish exploration and investigative resource allocation from reliance and governing authority.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "position-coherence-owner-20261209:design-work/product-iomr/POSITION-COHERENCE-20261209.md#Milcah-specific boundary",
+            "focused-inquiry-scrutiny-20261209:design-work/product-iomr/focused-inquiry-scrutiny-20261209.md#Milcah scrutiny and focused inquiry"
+          ],
+          "acceptance": "Given two participants and one candidate, keep attributed statements and assessment separate; no detected bearing is not proof of no relationship. Show different scopes and purposes without assuming a governing position or adoption.",
+          "gaps": "Advisory output is implemented. Sufficiency and the comparative value of discriminating inquiries for particular purposes remain research questions for the consumer."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutiny-does-not-confer-commitment-specifies-model-inspect-reasoning",
+        "type": "specifies",
+        "from": "requirement-scrutiny-does-not-confer-commitment",
+        "to": "model-inspect-reasoning",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutiny-does-not-confer-commitment-specifies-model-report-scrutiny",
+        "type": "specifies",
+        "from": "requirement-scrutiny-does-not-confer-commitment",
+        "to": "model-report-scrutiny",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
     }
   ],
   "base_revision": "67ab9b579b58ca991bdcec86e04f6467fec5a4e1ea73cbcffb80270ef0f1d610",
