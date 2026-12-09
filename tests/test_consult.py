@@ -111,7 +111,7 @@ def test_validator_rejects_tampered_results():
     result = consult(REQUEST, lambda prompt: CONFLICT_REPLY)
     for mutate, message in [
         (lambda r: r.update(adopted=True), "adopted must be false"),
-        (lambda r: r["originals"][0].update(text="rewritten"), "differs from the request"),
+        (lambda r: r["originals"][0].update(text="rewritten"), "originals must be"),
         (lambda r: r["relations"][0]["ground"].update(start=1), "quote does not match"),
         (lambda r: r["relations"][0].update(polarity="maybe"), "invalid polarity"),
         (lambda r: r["stop"].update(model_calls=2), "budget"),
@@ -125,7 +125,7 @@ def test_validator_rejects_tampered_results():
 def test_request_validation():
     assert validate_request({"request_id": "", "propositions": "x", "candidate": None, "max_model_calls": -1}) == [
         "request_id must be a non-empty string", "propositions must be a list", "candidate must be an object",
-        "max_model_calls must be a non-negative integer"]
+        "max_model_calls must be an integer from 0 to 1"]
     assert validate_request(REQUEST) == []
 
 

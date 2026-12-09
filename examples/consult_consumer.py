@@ -60,7 +60,7 @@ class HeldStatements:
         unchanged = all(self.statements[k]["text"] == before[k]["text"] and self.statements[k]["status"] == "held"
                         for k in before)
         return {"retained": True, "originals_unchanged": unchanged, "stop": result["stop"]["reason"],
-                "no_change": result["no_change"], "unknowns": [u["kind"] for u in result["unknowns"]],
+                "bearing": result["bearing"], "no_change": result["no_change"], "unknowns": [u["kind"] for u in result["unknowns"]],
                 "result": result}
 
 
