@@ -1,3 +1,11 @@
+# OWNER MODEL DIRECTION — 9 December 2026 — position and coherence
+
+Read `design-work/product-iomr/POSITION-COHERENCE-AMENDMENT-REQUEST.json`. Use reviewed SCL service to reconcile and apply staged 7-operation input to current pending proposal; validate/preview and report exact hashes. Add bounded assessment of substantiation gaps separately from dissonance, not truth, commitment or authority. Coordinate with Abigail.
+
+This is conceptual owner direction and staged amendment, not approval of canonical records or new data retention/operational authority. Continue current integration tranche below.
+
+---
+
 # CURRENT NEXT TRANCHE — 9 December 2026 — M2 integration follow-up
 
 ## P1 — harden consult/1 and distinguish epistemic absence; integrate, don't chase perfection
