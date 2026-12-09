@@ -137,3 +137,96 @@ def test_grounded_response_preserves_joint_and_alternative_exact_quotes():
     assert unverified.metadata == {"grounding_status": "unverified"}
     legacy, = parse_extraction_response(json.dumps([item]), framework)
     assert legacy.metadata == {}
+
+
+# --- grounded links, offsets and reconstruction (2026-12-09) -----------------
+
+def _grounded(items, text):
+    import json
+
+    framework = ingest_text(text, title="t")
+    return parse_extraction_response(json.dumps(items), framework, segment_index=0, grounded=True)
+
+
+def _unit(key, unit_type, text, links=(), groups=(), quote=None, reconstructed=False, role="inference"):
+    return {"key": key, "type": unit_type, "text": text, "source_role": role,
+            "warrant_status": "explicit", "ground_groups": list(groups),
+            "depends_on": [{"key": k, "relation": r} for k, r in links],
+            "source_quote": quote, "reconstructed": reconstructed}
+
+
+def test_grounded_links_become_typed_directed_edges():
+    text = "The log shows a pass. A pass justifies release. So release the package."
+    premise, warrant, conclusion = _grounded([
+        _unit("u1", "observation", "log shows a pass", quote="The log shows a pass."),
+        _unit("u2", "bridge", "a pass justifies release", quote="A pass justifies release."),
+        _unit("u3", "conclusion", "release", links=[("u1", "premise"), ("u2", "warrant")],
+              quote="So release the package."),
+    ], text)
+    assert conclusion.depends_on == [premise.id, warrant.id]
+    assert conclusion.metadata["relations"] == [
+        {"target": premise.id, "relation": "premise"}, {"target": warrant.id, "relation": "warrant"}]
+    assert premise.depends_on == [] and "relations" not in premise.metadata
+    assert conclusion.metadata["source_span"] == {"quote": "So release the package.", "start": 48,
+                                                  "end": 71, "status": "exact"}
+
+
+def test_unresolvable_links_are_kept_not_dropped():
+    text = "A. B."
+    unit, other = _grounded([
+        _unit("u1", "claim", "a", links=[("u9", "premise"), ("u1", "premise"), ("u2", "because")]),
+        _unit("u2", "claim", "b"),
+    ], text)
+    assert unit.depends_on == []
+    assert [entry["reason"] for entry in unit.metadata["unresolved_links"]] == [
+        "unknown_key", "self_link", "bad_relation"]
+
+
+def test_repeated_quote_needs_an_occurrence():
+    text = "The test passed. The digest matched. The test passed."
+    item = _unit("u1", "conclusion", "ready", groups=[["The test passed."]])
+    ambiguous, = _grounded([item], text)
+    span, = ambiguous.metadata["ground_spans"][0]
+    assert span["status"] == "ambiguous" and span["start"] is None and span["occurrences"] == 2
+    item["ground_groups"] = [[{"quote": "The test passed.", "occurrence": 2}]]
+    exact, = _grounded([item], text)
+    span, = exact.metadata["ground_spans"][0]
+    assert (span["start"], span["end"], span["status"]) == (37, 53, "exact")
+    assert exact.metadata["ground_groups"] == [["The test passed."]]
+    item["ground_groups"] = [[{"quote": "The test passed.", "occurrence": 3}]]
+    out_of_range, = _grounded([item], text)
+    # The quote fails verification, but the unit keeps its key so links to it resolve.
+    assert out_of_range.metadata == {"grounding_status": "unverified", "key": "u1"}
+
+
+def test_alternative_and_joint_groups_get_offsets():
+    text = "The receipt is authentic. The digest matches."
+    unit, = _grounded([_unit("u1", "conclusion", "deliver",
+                             groups=[["The receipt is authentic."], ["The digest matches."]])], text)
+    assert [[(s["start"], s["end"]) for s in g] for g in unit.metadata["ground_spans"]] == [[(0, 25)], [(26, 45)]]
+
+
+def test_reconstruction_stays_separate_from_stated_text():
+    text = "The receipt is authentic. Release the package."
+    implicit, claimed = _grounded([
+        _unit("u1", "enthymeme", "An authentic receipt suffices for release", reconstructed=True),
+        _unit("u2", "enthymeme", "Receipts suffice", reconstructed=True, quote="The receipt is authentic."),
+    ], text)
+    assert implicit.metadata["reconstructed"] is True and "source_span" not in implicit.metadata
+    assert "source_status" not in implicit.metadata
+    assert claimed.metadata["source_status"] == "reconstruction_claimed_quote"
+
+
+def test_stated_unit_with_invented_quote_is_flagged():
+    unit, = _grounded([_unit("u1", "claim", "x", quote="Nobody wrote this.")], "Something else.")
+    assert unit.metadata["source_status"] == "quote_not_found" and unit.metadata["source_span"] is None
+
+
+def test_grounded_prompt_asks_for_keys_links_and_occurrences():
+    from milcah.extraction import build_extraction_prompt
+
+    prompt = build_extraction_prompt(ingest_text("x", title="t"), grounded=True)
+    for phrase in ("key (u1, u2", "depends_on", '"premise" | "warrant" | "evidence"', "occurrence",
+                   "reconstructed", "source_quote"):
+        assert phrase in prompt
+    assert "depends_on" not in build_extraction_prompt(ingest_text("x", title="t"))

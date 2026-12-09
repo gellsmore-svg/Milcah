@@ -246,7 +246,15 @@ def build_extraction_prompt(
         "Each group is a list of exact substrings from the excerpt that are needed jointly. "
         "Separate groups are independent alternatives for the same unit. Use [] where unset. "
         "Insufficient or contested grounds remain insufficient or contested. Do not upgrade testimony "
-        "or popularity to direct observations of the asserted event.\n\n"
+        "or popularity to direct observations of the asserted event.\n"
+        "Also give every unit a key (u1, u2, ...) unique in your reply, and depends_on: a list of "
+        '{"key": <key of a unit this unit rests on>, "relation": "premise" | "warrant" | "evidence"}. '
+        "Link only where the excerpt supports the dependency; leave depends_on [] otherwise. "
+        "Set reconstructed true for a unit the excerpt leaves implicit (your wording, not the "
+        "author's), and false otherwise. For a stated unit give source_quote, the exact substring "
+        "it comes from; for a reconstructed unit give source_quote null. If a quotation occurs "
+        'more than once in the excerpt, write it as {"quote": ..., "occurrence": n} with n '
+        "counting from 1 in reading order.\n\n"
         if grounded else ""
     )
     return (
@@ -289,6 +297,7 @@ def parse_extraction_response(
     if grounded and segment_index is not None:
         source = next((segment.text for segment in framework.segments if segment.index == segment_index), "")
     units: list[ReasoningUnit] = []
+    keyed: list[tuple[ReasoningUnit, dict]] = []
     for item in data:
         if not isinstance(item, dict):
             continue
@@ -296,30 +305,119 @@ def parse_extraction_response(
         unit_text = str(item.get("text", "")).strip()
         if raw_type not in _VALID_TYPES or not unit_text:
             continue
-        units.append(
-            ReasoningUnit.make(
-                framework_id=framework.id,
-                unit_type=ReasoningUnitType(raw_type),
-                text=unit_text,
-                segment_index=segment_index,
-                markers=["llm"],
-                metadata=_grounded_metadata(item, source) if grounded else None,
-            )
+        unit = ReasoningUnit.make(
+            framework_id=framework.id,
+            unit_type=ReasoningUnitType(raw_type),
+            text=unit_text,
+            segment_index=segment_index,
+            markers=["llm"],
+            metadata=_grounded_metadata(item, source) if grounded else None,
         )
+        units.append(unit)
+        keyed.append((unit, item))
+    if grounded:
+        _resolve_links(keyed)
     return units
+
+
+_RELATIONS = ("premise", "warrant", "evidence")
+
+
+def _resolve_links(keyed: list[tuple[ReasoningUnit, dict]]) -> None:
+    """Turn reply-local keys into directed, typed edges between parsed units.
+
+    Valid links become `depends_on` ids plus `metadata["relations"]`. Anything
+    that cannot be resolved (unknown or duplicate key, self-link, bad relation)
+    is kept in `metadata["unresolved_links"]` rather than silently dropped."""
+    by_key: dict[str, ReasoningUnit] = {}
+    duplicate: set[str] = set()
+    for unit, item in keyed:
+        key = item.get("key")
+        if isinstance(key, str) and key:
+            if key in by_key:
+                duplicate.add(key)
+            by_key[key] = unit
+            unit.metadata["key"] = key
+    for unit, item in keyed:
+        links = item.get("depends_on")
+        if not isinstance(links, list) or not links:
+            continue
+        relations, unresolved = [], []
+        for link in links:
+            target_key = link.get("key") if isinstance(link, dict) else None
+            relation = link.get("relation") if isinstance(link, dict) else None
+            target = by_key.get(target_key) if isinstance(target_key, str) else None
+            reason = ("unknown_key" if target is None else "duplicate_key" if target_key in duplicate
+                      else "self_link" if target is unit else "bad_relation" if relation not in _RELATIONS
+                      else None)
+            if reason:
+                unresolved.append({"link": link, "reason": reason})
+                continue
+            relations.append({"target": target.id, "relation": relation})
+            if target.id not in unit.depends_on:
+                unit.depends_on.append(target.id)
+        if relations:
+            unit.metadata["relations"] = relations
+        if unresolved:
+            unit.metadata["unresolved_links"] = unresolved
+
+
+def locate_quote(source: str, quote: object) -> dict | None:
+    """Resolve a quotation to exact offsets in `source`.
+
+    `quote` is a string or {"quote": str, "occurrence": n}. Returns
+    {"quote", "start", "end", "status"} where status is "exact", or "ambiguous"
+    (repeated text and no occurrence given; start/end None). None if not found."""
+    occurrence = None
+    if isinstance(quote, dict):
+        occurrence = quote.get("occurrence")
+        quote = quote.get("quote")
+    if not isinstance(quote, str) or not quote:
+        return None
+    starts, at = [], source.find(quote)
+    while at != -1:
+        starts.append(at)
+        at = source.find(quote, at + 1)
+    if not starts:
+        return None
+    if isinstance(occurrence, int) and not isinstance(occurrence, bool):
+        if not 1 <= occurrence <= len(starts):
+            return None
+        start = starts[occurrence - 1]
+    elif len(starts) == 1:
+        start = starts[0]
+    else:
+        return {"quote": quote, "start": None, "end": None, "status": "ambiguous", "occurrences": len(starts)}
+    return {"quote": quote, "start": start, "end": start + len(quote), "status": "exact"}
 
 
 def _grounded_metadata(item: dict, source: str) -> dict:
     role = item.get("source_role")
     warrant = item.get("warrant_status")
     groups = item.get("ground_groups")
+    spans = None
+    if isinstance(groups, list) and all(isinstance(group, list) and group for group in groups):
+        spans = [[locate_quote(source, quote) for quote in group] for group in groups]
     if (role not in ("observation", "testimony", "popularity", "warrant", "inference")
             or warrant not in ("explicit", "reconstructed", "absent")
-            or not isinstance(groups, list)
-            or any(
-                not isinstance(group, list) or not group
-                or any(not isinstance(quote, str) or not quote or quote not in source for quote in group)
-                for group in groups
-            )):
+            or spans is None
+            or any(span is None for group in spans for span in group)):
         return {"grounding_status": "unverified"}
-    return {"source_role": role, "warrant_status": warrant, "ground_groups": groups}
+    metadata = {
+        "source_role": role, "warrant_status": warrant,
+        "ground_groups": [[span["quote"] for span in group] for group in spans],
+    }
+    metadata["ground_spans"] = spans
+    reconstructed = item.get("reconstructed")
+    if isinstance(reconstructed, bool):
+        metadata["reconstructed"] = reconstructed
+    quote = item.get("source_quote")
+    if reconstructed is True:
+        if quote not in (None, ""):
+            metadata["source_status"] = "reconstruction_claimed_quote"
+    elif quote not in (None, ""):
+        located = locate_quote(source, quote)
+        metadata["source_span"] = located
+        if located is None:
+            metadata["source_status"] = "quote_not_found"
+    return metadata
