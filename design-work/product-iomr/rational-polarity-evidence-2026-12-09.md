@@ -172,6 +172,8 @@ Five existing requirements gained evidence references, and OQ-001's context reco
 
 **Follow-up after the conflict run.** `design-work/product-iomr/iomr-amendment-conflict-2026-12-09.py` replaced the stale gap on `requirement-typed-rational-relations` and cited the conflict evidence. It used the same service and pin and was rehearsed first. The proposal revision moved from `f86851ed…` to `11ae481c66baa45fddd11e5687c044d6d8308e38be6043ba8f26210cfc0228e7` (92 changes). It validates with 0 findings, the candidate is `6e85437c97246d04030a5dea128e9ae1d22e1f36c5fb656959e9a3339e9ab3dd`, and there are 0 destructive changes. It is still `proposed`, and nothing is approved.
 
+**Follow-up after the absence run.** `iomr-amendment-absence-2026-12-09.py` used the same service and pin and was rehearsed first. It moved the proposal revision from `11ae481c…` to `673742b083c656ae7cccd884a788fc8c51d031a8092a198c1189ccca8a28a8dc` (93 changes). It validates with 0 findings, the candidate is `acec5034e0f2f4d734a328088c64985ebd35dc4109ac22e58a8cf5d20ae0e79d`, and there are 0 destructive changes. The gap on `requirement-typed-rational-relations` now records the under-linking. It is still `proposed`, and nothing is approved.
+
 ## Reproduce
 
 ```sh

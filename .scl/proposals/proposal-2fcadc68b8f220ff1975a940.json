@@ -58,6 +58,14 @@
       }
     },
     {
+      "op": "declare_source",
+      "source": {
+        "alias": "polarity-evidence-2026-12-09-r3",
+        "path": "design-work/product-iomr/rational-polarity-evidence-2026-12-09.md",
+        "ref": "241644c073c3a259a45e16408528d779cd431949"
+      }
+    },
+    {
       "op": "add_record",
       "record": {
         "id": "intent-recursive-scrutiny",
@@ -771,10 +779,11 @@
             "owner-direction-m1-m2-2026-12-09:BUILD-NEXT.md#P1 — grounded rational relationships",
             "grounded-links-evidence-2026-12-09:design-work/product-iomr/grounded-links-evidence-2026-12-09.md#Results (24 trials each)",
             "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Holdout: new extractor vs M1 baseline, same model",
-            "polarity-evidence-2026-12-09-r2:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Direct conflict link (`562e4a0`)"
+            "polarity-evidence-2026-12-09-r2:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Direct conflict link (`562e4a0`)",
+            "polarity-evidence-2026-12-09-r3:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Absence is not contrary evidence (`aab373a`)"
           ],
           "acceptance": "On a precommitted raw-text holdout scored against the same model's baseline, report found, missed and false anchored links, unanchored links, role and polarity accuracy, missing grounds and support wrongly drawn from absent or contrary evidence.",
-          "gaps": "Polarity and conflict links are opt-in on the grounded path. A statement of absence is sometimes also linked as undermining evidence (2/3 trials with conflict guidance); per-segment extraction cannot link across segments; placement is not exercised."
+          "gaps": "Polarity and conflict links are opt-in on the grounded path. Since aab373a an absence is no longer linked as contrary evidence (0/9), but when a ground is missing the model can under-link: a report of non-occurrence was not linked as undermining (0/3) and a rule link was dropped (2/3). Per-segment extraction cannot link across segments; placement is not exercised."
         }
       }
     },
