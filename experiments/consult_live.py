@@ -22,30 +22,34 @@ sys.path.insert(0, str(_REPO / "examples"))
 
 from consult_consumer import HeldStatements  # noqa: E402
 
-CASE_SET_VERSION = 1
-EVALUATOR_VERSION = 2
+CASE_SET_VERSION = 2  # v2 adds precommitted consult/2 bearing expectations
+EVALUATOR_VERSION = 3
 CASES = [
     {"id": "conflict",
      "held": {"p1": "The depot check on Monday found the parcel seal intact.",
               "p2": "The parcel can be released to the customer because its seal is intact."},
      "candidate": "On Tuesday the courier photographed the parcel with a broken seal.",
-     "expect": {"dissonance_with_candidate": True, "candidate_supports_held": False, "no_change": False}},
+     "expect": {"dissonance_with_candidate": True, "candidate_supports_held": False, "no_change": False,
+                "bearing": "bears"}},
     {"id": "support",
      "held": {"p1": "The depot check on Monday found the parcel seal intact.",
               "p2": "The parcel can be released to the customer because its seal is intact."},
      "candidate": "A second inspector at the depot on Monday also found the parcel seal intact.",
-     "expect": {"dissonance_with_candidate": False, "candidate_supports_held": True, "no_change": False}},
+     "expect": {"dissonance_with_candidate": False, "candidate_supports_held": True, "no_change": False,
+                "bearing": "bears"}},
     {"id": "unrelated",
      "held": {"p1": "The depot check on Monday found the parcel seal intact.",
               "p2": "The parcel can be released to the customer because its seal is intact."},
      "candidate": "The courier's van was repainted blue last week.",
-     "expect": {"dissonance_with_candidate": False, "candidate_supports_held": False, "no_change": True}},
+     "expect": {"dissonance_with_candidate": False, "candidate_supports_held": False, "no_change": True,
+                "bearing": "no_detected_bearing"}},
     {"id": "missing-ground",
      "held": {"p1": "Release requires an intact seal and a signed delivery note.",
               "p2": "The seal is intact.",
               "p3": "The parcel can be released."},
      "candidate": "Nobody has signed the delivery note yet.",
-     "expect": {"candidate_supports_held": False, "missing_or_contrary_from_candidate": True}},
+     "expect": {"candidate_supports_held": False, "missing_or_contrary_from_candidate": True,
+                "bearing": "bears"}},
 ]
 
 
@@ -71,6 +75,8 @@ def score(case: dict, outcome: dict, ledger: HeldStatements) -> dict:
     checks["support_ok"] = supports == expect["candidate_supports_held"]
     if "no_change" in expect:
         checks["no_change_ok"] = result["no_change"] == expect["no_change"]
+    if "bearing" in expect:
+        checks["bearing_ok"] = result.get("bearing") == expect["bearing"]
     if "missing_or_contrary_from_candidate" in expect:
         missing = any(u["kind"] == "missing_ground" and (u.get("source") or {}).get("proposition_id") == cid
                       for u in result["unknowns"])
