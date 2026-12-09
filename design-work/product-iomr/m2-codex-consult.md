@@ -8,8 +8,8 @@ case the output separately recorded a missing prerequisite and an undermining re
 The consumer retained the original statements and kept the candidate proposed.
 The recorded input and output are in `experiments/results/2026-12-09-consult2-codex.jsonl`.
 
-The earlier local Opus trace at `fe8d1b3` contained two completed cases and six provider
-failures. Only the two completed cases support observations about cognition. The Codex
+The earlier [Opus trace](../../experiments/results/2026-12-09-consult2-live-fe8d1b3.jsonl)
+at `fe8d1b3` contained two completed cases and six provider failures. Only the two completed cases support observations about cognition. The Codex
 run uses the same four case descriptions and the precommitted scoring key. The larger
 epistemic holdout remains a separate evaluation.
 
