@@ -180,8 +180,8 @@ def _interpret(request: dict, units, bounds) -> dict:
             if rel["polarity"] == "unknown":
                 unknowns.append({"kind": "unknown_polarity", "dependent": here, "ground": ground})
             if rel["polarity"] == "undermines":
-                dissonance.append({"between": [here, ground], "basis": "undermining_relation",
-                                   "relation": rel["relation"]})
+                basis = "conflict" if rel["relation"] == "conflicts" else "undermining_relation"
+                dissonance.append({"between": [here, ground], "basis": basis, "relation": rel["relation"]})
         if here is None:
             continue
         groups = []

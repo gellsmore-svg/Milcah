@@ -173,3 +173,15 @@ def test_claude_cli_route_is_isolated_and_records_calls(monkeypatch):
         assert flag in seen["cmd"]
     assert "milcah-consult-" in seen["cwd"] and seen["input"] == route.calls[0]["prompt"]
     assert route.calls[0]["served_models"] == ["claude-opus-5-5"] and route.calls[0]["cost_usd"] == 0.01
+
+
+def test_conflict_link_is_reported_as_dissonance_with_conflict_basis():
+    reply = _reply(_unit("u1", "observation", "The depot check found the seal intact."),
+                   _unit("u2", "conclusion", "The parcel can be released because the seal is intact."),
+                   _unit("u3", "observation", "The courier photographed a broken seal at the door.",
+                         links=[("u1", "conflicts", "undermines")]))
+    result = consult(REQUEST, lambda prompt: reply)
+    assert validate_consult_result(result, REQUEST) == []
+    assert result["dissonance"] == [{"between": [result["relations"][0]["dependent"], result["relations"][0]["ground"]],
+                                     "basis": "conflict", "relation": "conflicts"}]
+    assert result["stop"]["reason"] == "unresolved_dissonance" and result["no_change"] is False

@@ -335,3 +335,22 @@ def test_polarity_is_opt_in_and_legacy_grounded_output_is_unchanged():
     for phrase in ('"supports"', '"undermines"', "missing_grounds", "assessment", "attribution", '"within"',
                    "MUST disambiguate"):
         assert phrase in prompt
+
+
+def test_conflict_is_a_direct_undermining_link_only_with_polarity():
+    import json as _json
+
+    text = "The migration is safe. The migration is unsafe."
+    items = [_unit("u1", "claim", "safe", quote="The migration is safe."),
+             {**_unit("u2", "claim", "unsafe", quote="The migration is unsafe."),
+              "depends_on": [{"key": "u1", "relation": "conflicts"}]}]
+    safe, unsafe = _polar(items, text)
+    assert unsafe.metadata["relations"] == [{"target": safe.id, "relation": "conflicts", "polarity": "undermines"}]
+    assert unsafe.depends_on == [safe.id]
+    items[1]["depends_on"] = [{"key": "u1", "relation": "conflicts", "polarity": "supports"}]
+    _, wrong = _polar(items, text)
+    assert [e["reason"] for e in wrong.metadata["unresolved_links"]] == ["bad_polarity"]
+    legacy = parse_extraction_response(_json.dumps(items), ingest_text(text, title="t"), grounded=True)
+    assert [e["reason"] for e in legacy[1].metadata["unresolved_links"]] == ["bad_relation"]
+    assert '"conflicts"' in build_extraction_prompt(ingest_text(text, title="t"), grounded=True, polarity=True)
+    assert "conflicts" not in build_extraction_prompt(ingest_text(text, title="t"), grounded=True)

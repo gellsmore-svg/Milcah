@@ -31,7 +31,7 @@ def _u(key, kind, quote, links=(), groups=(), text=None, missing=(), attribution
 
 
 def test_case_texts_and_keys_are_well_formed():
-    assert len(CASES) == 9
+    assert len(CASES) == 12
     for case in holdout.CASES:
         anchors = {a for s, t, *_ in case["expect"]["links"] for a in (s, t)} | {case["expect"]["conclusion"]}
         for anchor in anchors:
@@ -145,3 +145,27 @@ def test_summarise_keeps_inexpressible_checks_out_of_rates(tmp_path):
     assert summary["errors"] == 1 and summary["link_recall"] == 1.0
     assert summary["totals"]["missing_ground_recorded_trials"] == 0
     assert summary["totals"]["links_polarity_correct"] == 0 and summary["anchored_link_precision"] == 1.0
+
+
+def test_direct_conflict_and_allowed_links_v2():
+    units = _units("explicit-dissonance", [
+        _u("u1", "claim", "Priya argues that the migration is safe", attribution="reported",
+           links=[("u2", "evidence", "supports"), ("u4", "evidence", "undermines")]),
+        _u("u2", "observation", "the dry run finished without errors", attribution="reported"),
+        _u("u3", "claim", "Tom argues that the migration is unsafe", attribution="reported",
+           links=[("u4", "evidence", "supports"), ("u1", "conflicts", "undermines")]),
+        _u("u4", "observation", "the dry run used last year's schema", attribution="reported"),
+    ])
+    checks = holdout.score_case(CASES["explicit-dissonance"], units, polarity=True)
+    assert checks["conflict_link"] is True and checks["false_links"] == 0 and checks["dissonance_explicit"] is True
+
+
+def test_non_conflict_control_flags_a_false_conflict():
+    units = _units("different-time-control", [
+        _u("u1", "claim", "The bridge was open on Monday."),
+        _u("u2", "claim", "The bridge was closed on Tuesday.", links=[("u1", "conflicts", "undermines")]),
+    ])
+    checks = holdout.score_case(CASES["different-time-control"], units, polarity=True)
+    assert checks["false_conflict"] is True and checks["false_links"] == 1
+    clean = holdout.score_case(CASES["different-time-control"], units[:1], polarity=True)
+    assert clean["false_conflict"] is False

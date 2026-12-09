@@ -104,7 +104,7 @@ def _consult_output_schema() -> dict:
             "contract": {"const": CONSULT_CONTRACT},
             "originals": {"type": "array", "description": "request propositions, unchanged, with text_sha256"},
             "relations": {"type": "array", "items": {"type": "object", "properties": {
-                "dependent": ref, "ground": ref, "relation": {"enum": ["premise", "warrant", "evidence"]},
+                "dependent": ref, "ground": ref, "relation": {"enum": ["premise", "warrant", "evidence", "conflicts"]},
                 "polarity": {"enum": list(POLARITIES)}}}},
             "grounds": {"type": "array"},
             "dissonance": {"type": "array"},

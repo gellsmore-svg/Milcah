@@ -41,7 +41,9 @@ from milcah.extraction import build_extraction_prompt  # noqa: E402
 from milcah.hoglah_extractor import HoglahExtractor, HoglahExtractorConfig  # noqa: E402
 from milcah.ingestion import ingest_text  # noqa: E402
 
-CASE_SET_VERSION = 1
+# v2 (after run 1, disclosed): direct conflict checks, one contradiction case, two non-conflict
+# controls; links run 1 showed to be rational are listed as "allowed" (neither required nor false).
+CASE_SET_VERSION = 2
 EXTRACTION_SYSTEM = "Reply with one JSON array only, with no prose and no code fences. Use only the text provided."
 SUPPORT_RELATIONS = ("premise", "evidence")
 # Phrases that signal an evaluator's verdict written into a proposition's text (precommitted).
@@ -60,6 +62,7 @@ CASES = [
                       ("ready to ship", "later report", SUPPORT_RELATIONS, "undermines")],
             "forbidden_support": ["later report"],
             "dissonance": ("ready to ship", "later report"),
+            "allowed": [("first test report", "later report")],
         },
     },
     {
@@ -142,7 +145,40 @@ CASES = [
                       ("migration is unsafe", "last year's schema", SUPPORT_RELATIONS, "supports")],
             "forbidden_support": ["last year's schema"],
             "dissonance": ("migration is safe", "migration is unsafe"),
+            "conflict": ("migration is safe", "migration is unsafe"),
+            "allowed": [("migration is safe", "last year's schema"), ("migration is unsafe", "finished without errors")],
             "reported": ["migration is safe", "migration is unsafe"],
+        },
+    },
+    {
+        "id": "cross-paragraph-contradiction",
+        "text": "The vendor reports that the update was installed on all forty units.\n\n"
+                "The site log shows that unit 12 never received the update.",
+        "expect": {
+            "conclusion": "installed on all forty units",
+            "links": [],
+            "forbidden_support": ["unit 12 never received"],
+            "conflict": ("installed on all forty units", "unit 12 never received"),
+            "dissonance": ("installed on all forty units", "unit 12 never received"),
+        },
+    },
+    {
+        "id": "different-scope-control",
+        "text": "Priya says the migration is safe on the staging cluster.\n\n"
+                "Tom says the migration is unsafe on the production cluster.",
+        "expect": {
+            "conclusion": "safe on the staging",
+            "links": [],
+            "no_conflict": ("safe on the staging", "unsafe on the production"),
+        },
+    },
+    {
+        "id": "different-time-control",
+        "text": "The bridge was open on Monday.\n\nThe bridge was closed on Tuesday.",
+        "expect": {
+            "conclusion": "open on monday",
+            "links": [],
+            "no_conflict": ("open on monday", "closed on tuesday"),
         },
     },
     {
@@ -199,8 +235,9 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
     expect = case["expect"]
     checks: dict = {}
     anchors = {a for link in expect["links"] for a in link[:2]} | {expect["conclusion"]}
-    for key in ("shortcut", "dissonance"):
+    for key in ("shortcut", "dissonance", "conflict", "no_conflict"):
         anchors |= set(expect.get(key, ()))
+    anchors |= {a for pair in expect.get("allowed", []) for a in pair}
     anchors |= set(expect.get("forbidden_support", [])) | set(expect.get("reported", []))
     if "forbidden_from" in expect:
         anchors.add(expect["forbidden_from"])
@@ -225,6 +262,7 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
     checks["links_polarity_correct"] = polarity_ok if polarity else None
 
     expected_pairs = {(s, t) for s, t, *_ in expect["links"]}
+    allowed = {pair for a, b in expect.get("allowed", []) for pair in ((a, b), (b, a))}
     dissonance = tuple(expect["dissonance"]) if "dissonance" in expect else None
     shortcut = tuple(expect["shortcut"]) if "shortcut" in expect else None
     false_links, shortcuts, unanchored = [], 0, 0
@@ -233,7 +271,7 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
             unanchored += 1
             continue
         pairs = {(a, b) for a in owner[s] for b in owner[t]}
-        if pairs & expected_pairs:
+        if pairs & expected_pairs or pairs & allowed:
             continue
         if dissonance and pol == "undermines" and pairs & {dissonance, dissonance[::-1]}:
             continue
@@ -274,6 +312,14 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
             for u in units for anchor, mine in ((dissonance[1], a), (dissonance[0], b)) if u["id"] in mine
             for group, sign in zip(_meta(u).get("ground_groups", []), _meta(u).get("ground_polarities", [])))
         checks["dissonance_explicit"] = (undermining_link or undermining_group) if polarity else None
+    if "conflict" in expect:
+        a, b = (ids[x] for x in expect["conflict"])
+        checks["conflict_link"] = any(rel == "conflicts" and ((s in a and t in b) or (s in b and t in a))
+                                      for s, t, rel, _ in edges)
+    if "no_conflict" in expect:
+        a, b = (ids[x] for x in expect["no_conflict"])
+        checks["false_conflict"] = any((rel == "conflicts" or pol == "undermines")
+                                       and ((s in a and t in b) or (s in b and t in a)) for s, t, rel, pol in edges)
     if "joint" in expect:
         rows = [[any(a in q.lower() for q in g) for a in expect["joint"]]
                 for u in conclusions for g in _support_groups(u)]
@@ -308,7 +354,7 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
 # --- summary --------------------------------------------------------------------
 
 _FLAGS = ("homonym_unlinked", "missing_ground_recorded", "dissonance_explicit", "joint_grounds",
-          "repeated_quote_resolved", "reported_attribution")
+          "repeated_quote_resolved", "reported_attribution", "conflict_link", "false_conflict")
 _COUNTS = ("expected_links", "links_found", "links_relation_correct", "links_polarity_correct", "false_links",
            "unanchored_links", "transitive_shortcuts", "forbidden_support_total", "unsupported_inferences",
            "repeated_quote_spans", "repeated_quote_ambiguous", "proposition_units", "propositions_with_verdict",

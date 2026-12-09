@@ -242,6 +242,12 @@ _POLARITY_GUIDANCE = (
     "unchecked or not yet available is neither support nor contrary evidence: do not put it in a "
     'ground group; list it in missing_grounds as {"needed": <short description>, "source_quote": '
     "<exact substring or null>}. Use missing_grounds [] where nothing needed is missing.\n"
+    "Conflict: when two units cannot both be accepted as stated (they contradict each other, or assert "
+    "opposed conclusions about the same matter), add to one of them a depends_on item "
+    '{"key": <the other unit>, "relation": "conflicts", "polarity": "undermines"}. A conflict is symmetric; '
+    "record it once. Record it in addition to any reasons that undermine either side. Do not mark a conflict "
+    "between statements that can both hold, for example because they concern different things, times or "
+    "places.\n"
     "Keep the author's proposition separate from your assessment. text states the proposition as "
     "the author (or the person the author reports) asserts it, even if it is unsupported or wrong; "
     "never add your judgement to text. Put any judgement of its support in assessment (a short "
@@ -355,6 +361,8 @@ def parse_extraction_response(
 
 
 _RELATIONS = ("premise", "warrant", "evidence")
+# Opt-in with polarity: a direct, symmetric link between units that cannot both be accepted.
+CONFLICT = "conflicts"
 POLARITIES = ("supports", "undermines", "unknown")
 ATTRIBUTIONS = ("author", "reported", "reconstruction")
 
@@ -412,11 +420,15 @@ def _resolve_links(keyed: list[tuple[ReasoningUnit, dict]], *, polarity: bool = 
         for link in links:
             target_key = link.get("key") if isinstance(link, dict) else None
             relation = link.get("relation") if isinstance(link, dict) else None
-            sign = link.get("polarity", "unknown") if isinstance(link, dict) else None
+            conflict = polarity and relation == CONFLICT
+            default = "undermines" if conflict else "unknown"
+            sign = link.get("polarity", default) if isinstance(link, dict) else None
             target = by_key.get(target_key) if isinstance(target_key, str) else None
             reason = ("unknown_key" if target is None else "duplicate_key" if target_key in duplicate
-                      else "self_link" if target is unit else "bad_relation" if relation not in _RELATIONS
+                      else "self_link" if target is unit
+                      else "bad_relation" if relation not in _RELATIONS and not conflict
                       else "bad_polarity" if polarity and sign not in POLARITIES
+                      else "bad_polarity" if conflict and sign != "undermines"
                       else None)
             if reason:
                 unresolved.append({"link": link, "reason": reason})
