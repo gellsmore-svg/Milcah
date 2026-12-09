@@ -110,6 +110,38 @@ Both arms use the same model and the same key, at 36 calls each with 0 errors. T
 
 Next, I propose telling the model that a statement of absence is never contrary evidence, then re-running on a fresh precommitted key. Re-running this key after tuning on it would overfit.
 
+## Absence is not contrary evidence (`aab373a`)
+
+The polarity guidance now says a statement that a needed ground is absent must not be linked, by a link or a ground group, to the unit it leaves unsupported. Contrary evidence is described as a positive reason to doubt.
+
+**Case set v3, committed and pushed before running.** It has 6 fresh texts, none reused from v2:
+- an absence with a stated rule, and an absence without one;
+- a genuine-contrary control: a later survey finds a crack, so the fix must not suppress real undermining evidence;
+- an absence and a contrary report together;
+- a conflict regression case and a non-conflict control.
+
+The new check `absence_as_contrary` flags any link or ground group from the conclusion to the absence statement. Both arms ran 18 calls on the same model with 0 errors. The comparison arm is the conflict extractor, exported from `562e4a0`.
+
+| v3 (held out) | Fix (`aab373a`) | Previous (`562e4a0`) |
+|---|---|---|
+| Absence linked to the conclusion | **0/9** trials | 4/9 |
+| Missing ground recorded | 9/9 | 9/9 |
+| Expected links found | **13/18** | 18/18 |
+| Polarity correct, of found | 12/13 | 11/18 |
+| False anchored links | 0 | 4 |
+| Genuine-contrary control: crack undermines refilling | 3/3 | 3/3 |
+| Conflict link / false conflict | 3/3 / 0/3 | 3/3 / 0/3 |
+| Explicit dissonance | 6/9 | 6/9 |
+| Cost; mean in/out tokens; median wall | $0.47; 1,995/922; 6.9 s | $0.45; 1,921/891; 6.9 s |
+
+**Over-correction.** All five lost links are in the absence-and-contrary case. In 3/3 trials the fix arm put no undermining link from "The customer wrote that the parcel never arrived" on the conclusion "The order can be closed", and in 2/3 it dropped the rule's warrant link too. The objection appears only in the advisory assessment ("Unsupported: … the customer's report does not support …"). The previous arm did link the customer's report, but as `unknown`, not `undermines`, and typed the unmet rule as undermining. Neither arm met the key on this case: explicit dissonance was 0/3 in both.
+
+My reading, which is inference and not a score, is twofold. First, the model treats a report of non-occurrence ("never arrived") as if it were a statement of absence. Second, once a conclusion has a missing ground, it stops linking anything to it. The genuine-contrary control, a positive report of a crack, was unaffected.
+
+**Seen-case check, not held out.** On the v2 key, where the side effect was first observed, the fix arm found 47/48 links with 47/47 polarity correct, 0 false links, conflicts 6/6 with 0/6 false, and the missing ground 3/3. That is 36 calls, $0.98. The absence links seen at `562e4a0` did not recur, but these cases informed the fix.
+
+Next, I propose clarifying that a report that something did *not* happen is positive contrary evidence, not an absence. The model should still link the rule and the other grounds when a ground is missing. I would test that on a fresh precommitted key (v4).
+
 ## IOMR amendment through SCL
 
 `design-work/product-iomr/iomr-amendment-m2-2026-12-09.py` called `update_proposal` through the SCL service at main `bd790714bd22462d1a85c95bc1c39e0235bffcef`. That revision is a verified successor of the reviewed `a84347d`, differing only in `AGENTS.md` and `BUILD-NEXT.md`. The script read the live proposal and checked both expected revisions before writing. The identical amendment was rehearsed first on a scratch copy.
