@@ -23,6 +23,7 @@ sys.path.insert(0, str(_REPO / "examples"))
 from consult_consumer import HeldStatements  # noqa: E402
 
 CASE_SET_VERSION = 1
+EVALUATOR_VERSION = 2
 CASES = [
     {"id": "conflict",
      "held": {"p1": "The depot check on Monday found the parcel seal intact.",
@@ -56,8 +57,11 @@ def score(case: dict, outcome: dict, ledger: HeldStatements) -> dict:
     dissonant = any(cid in {s.get("proposition_id") for s in d["between"]}
                     and {s.get("proposition_id") for s in d["between"]} - {cid, None} for d in result["dissonance"])
     supports = any(r["ground"].get("proposition_id") == cid and r["polarity"] == "supports" for r in touching)
+    # Evaluator v2 (disclosed post-run fix): a reconstruction is not a held statement, so
+    # support for a reconstruction does not count; v1 counted any unit other than the candidate.
     supports |= any(g["polarity"] == "supports" and any(q.get("proposition_id") == cid for q in g["quotes"])
-                    for entry in result["grounds"] if entry["unit"].get("proposition_id") != cid
+                    for entry in result["grounds"]
+                    if entry["unit"].get("proposition_id") not in (cid, None)
                     for g in entry["groups"])
     checks = {"retained": outcome["retained"], "originals_unchanged": outcome.get("originals_unchanged"),
               "candidate_proposed_not_adopted": ledger.proposed.get(cid, {}).get("status") == "proposed",
@@ -79,14 +83,44 @@ def score(case: dict, outcome: dict, ledger: HeldStatements) -> dict:
     return checks
 
 
+class _Recorded:
+    def __init__(self, proposed):
+        self.proposed = proposed
+
+
+def rescore(lines) -> list[dict]:
+    """Re-run the current scorer over recorded results; never calls a model."""
+    cases = {c["id"]: c for c in CASES}
+    out = []
+    for line in lines:
+        record = json.loads(line)
+        if record.get("kind") != "case":
+            continue
+        result = record["result"]
+        outcome = {"result": result, "retained": record["checks"]["retained"],
+                   "originals_unchanged": record["checks"]["originals_unchanged"],
+                   "unknowns": [u["kind"] for u in result["unknowns"]]}
+        out.append({"case": record["case"], "repeat": record["repeat"], "evaluator_version": EVALUATOR_VERSION,
+                    "checks": score(cases[record["case"]], outcome, _Recorded(record["ledger"]["proposed"]))})
+    return out
+
+
 def main(argv=None) -> int:
     from milcah.routes import ClaudeCliRoute
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument("--repeats", type=int, default=1)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--rescore", type=Path, help="rescore a recorded JSONL file (no model calls)")
     args = parser.parse_args(argv)
+    if args.rescore:
+        with args.rescore.open() as handle:
+            for row in rescore(handle):
+                print(json.dumps(row))
+        return 0
+    if args.out is None:
+        parser.error("--out is required for a live run")
     commit = subprocess.run(["git", "-C", str(_REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     dirty = bool(subprocess.run(["git", "-C", str(_REPO), "status", "--porcelain", "--", "src", "examples"],
                                 capture_output=True, text=True).stdout.strip())

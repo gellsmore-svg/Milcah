@@ -1,0 +1,106 @@
+# Rational polarity and the consult contract: M2.2 evidence
+
+9 December 2026. This covers Milcah's P1 contribution to M2.2: typed rational polarity, a new multi-segment holdout, and a narrow consumer contract for Abigail. It is engineering evidence. Nothing here is approved or adopted, and no Abigail host integration exists yet.
+
+## What changed
+
+| Commit | Change |
+|---|---|
+| `bdbdbf8` | Opt-in `polarity=True` (needs `grounded=True`) on `build_extraction_prompt`, `parse_extraction_response` and `HoglahExtractor`. Each typed link and ground group carries `supports`, `undermines` or `unknown`, kept separate from direction and relation role. A statement that a needed ground is absent goes to `missing_grounds`, never to a ground group. The unit `text` keeps the author's proposition; any judgement goes to `assessment`, and `attribution` records `author`, `reported` or `reconstruction`. A repeated quote can be pinned with `{"quote", "within"}` as well as `occurrence`. Every unit records the `sha256:` revision of the text its offsets refer to, and whole-document spans carry their `segment_index`. An omitted link polarity is `unknown`, never assumed support. Legacy and M1 grounded output are unchanged. |
+| `dddf183` | The holdout key and scorer, committed and pushed **before** any model run of them. |
+| `1df0fbe` | `milcah.consult/1`, the `milcah consult` CLI, the opt-in `ClaudeCliRoute`, the Keturah capability `scrutinise_proposition_group`, an Abigail-shaped example consumer, and the live consult key. |
+
+## Holdout: new extractor vs M1 baseline, same model
+
+There are nine raw multi-paragraph cases: contrary evidence, missing support, a three-paragraph transitive chain, warrant vs premise, a quote repeated across paragraphs, a homonym, reordered joint grounds, two-speaker dissonance, and a no-support control. Both arms run the actual `HoglahExtractor(grounded=True, per_segment=False)` over the whole document, so links can cross paragraphs. The new arm adds `polarity=True` at `dddf183`. The baseline is the M1 extractor exported from `2dcafa3` with `git archive`. Each arm made 27 calls (3 repeats) with 0 errors. Model: `claude-opus-5-5` via headless Claude Code 2.1.340, isolated per call.
+
+| | New (`dddf183`) | Baseline (`2dcafa3`) |
+|---|---|---|
+| Expected links found | 47/48 | 43/48 |
+| Relation role correct, of found | 47/47 | 43/43 |
+| Polarity correct, of found | 46/47 | not expressible |
+| False links between anchored units | **4** | 0 |
+| Links touching unanchored units (not scored) | 39 | 39 |
+| Forbidden ground presented as support | 0/18 | 0/18 |
+| Missing ground recorded (missing-support) | 3/3 | not expressible |
+| Explicit dissonance per key | 3/6 (contrary-evidence 3/3, two-speaker 0/3) | not expressible |
+| Reported speaker attributed as `reported` | 3/3 | not expressible |
+| Verdict written into proposition text | **0/30** units | 2/30 units (1 trial) |
+| Repeated quote located in the right paragraph | 3/3 | 3/3 |
+| Joint grounds / homonym kept unlinked | 3/3 / 6/6 | 3/3 / 6/6 |
+| Mean input / output tokens per call | 1,779 / 1,137 | 1,269 / 921 |
+| Median wall time per call | 8.4 s | 9.0 s |
+| Cost (list-price equivalent, no separate charge) | $0.80 | $0.64 |
+
+Anchored precision is 47/51 for the new arm and 43/43 for the baseline. It covers anchored links only. No global precision is claimed, because 39 links in each arm touch units the key does not anchor.
+
+### Misses and false links, case by case
+
+- **Two-speaker dissonance (3 false links, dissonance 0/3).** In all three trials the new extractor linked Tom's reason ("the dry run used last year's schema") to Priya's claim as `evidence`/`undermines`. It never linked the two opposed conclusions directly. The precommitted key names only the safe/unsafe pair as dissonance, so these count as false links. My reading is that the undermining link is rational and the missing piece is a direct conflict link between the two conclusions. That is judgement, not a score, and the key is unchanged.
+- **Repeated quote, trial 3 (1 false link).** "The courier was late" was linked to "intact on arrival" as a premise with polarity `unknown`. It is not support, but it is an unwarranted link.
+- **Missing support, trial 1 (1 missed link).** The rule "Shipping requires…" reached the conclusion only through a reconstructed step ("the requirement is not met"), not through a direct warrant link.
+- **Missing support, trial 3 (1 polarity miss).** The model typed the unmet rule as a warrant that *undermines* shipping. The key expects `supports`, the rule's role towards the conclusion it licenses. Both readings are arguable; the key stands.
+- **Baseline.** It omitted the contrary report's link in 3/3 contrary-evidence trials, since its format cannot say "undermines". It missed the same warrant link as the new arm in 2/3 missing-support trials. In one two-speaker trial it wrote "(Priya's position; contested by Tom)" into the conclusion text.
+
+The M1 finding that the missing ground was filed as support (0/3) does not recur. In all three missing-support trials the absent signature is a `missing_grounds` entry on the conclusion. In trials 1 and 3 the conclusion is undermined through a reconstructed step ("the requirement is not met"). In trial 2 the model instead reconstructed the author's implicit assumption ("the signature will be verified before shipping today") as a supporting premise, flagged as a reconstruction, and still recorded the missing ground. The absence itself was never filed as support.
+
+## Consult contract (`milcah.consult/1`)
+
+`consult(request, submit)` takes the consumer's held propositions and one candidate statement. It makes at most one call through the **caller's** model route; Milcah selects no provider. It returns:
+
+- exact grounded relations, with offsets into each proposition's own text and its `text_sha256`, a relation role and a polarity;
+- ground groups;
+- dissonance;
+- unknowns: missing grounds, unknown polarity, ambiguous quotes, unresolved links and reconstructions;
+- advisory assessments;
+- a stop reason: `completed`, `unresolved_dissonance`, `no_relations`, `provider_unavailable`, `malformed_output`, `budget_exhausted` or `invalid_request`;
+- `no_change`: whether anything bears on the held propositions. It is null when scrutiny did not run.
+
+Originals are echoed unchanged and `adopted` is always false. `validate_consult_result` deterministically checks every reference against the request text and needs no model.
+
+The Keturah manifest now declares `scrutinise_proposition_group` with these schemas (`validate_manifest` returns no errors). `examples/consult_consumer.py` is a minimal Abigail-shaped consumer. It keeps held statements, stores Milcah output as evidence, keeps the candidate as `proposed`, and refuses to retain a result that fails validation.
+
+### Live run
+
+`experiments/consult_live.py` was run at `1df0fbe` (clean tree): four precommitted cases × 2 repeats, 8 calls, 0 errors, $0.31. Each call averaged 1,790 input and 1,495 output tokens, with a median of 13.8 s.
+
+| Case | Expectation | Result |
+|---|---|---|
+| conflict: courier photographs a broken seal | dissonance with held statements; candidate not support; not no-change | 2/2 |
+| support: second inspector found the seal intact | support, no dissonance, not no-change | 2/2 |
+| unrelated: van repainted | no-change, no dissonance, no support | 2/2 |
+| missing ground: delivery note unsigned | candidate not support; recorded as missing or contrary | 1/2 under evaluator v1, 2/2 under v2 |
+
+In all 8 trials the result was retained, the originals were unchanged, the candidate stayed `proposed` and `adopted` was false.
+
+**Evaluator revision, disclosed.** Evaluator v1 counted the candidate's support for a *reconstructed* step ("because the note is unsigned, the release condition is not met") as support for a held statement. A reconstruction is not a held statement, and the relation check already excluded it, so this was a scorer bug. v2 fixes it. `--rescore` re-scores the recorded output with no model call (`2026-12-09-consult-live-1df0fbe.rescored-v2.jsonl`). The key is unchanged.
+
+## Exit criterion and gaps
+
+The tranche exit asks that Abigail can consult Milcah on a conflicting new statement and retain support and contrary evidence without overwriting the original or adopting a conclusion. The **library contract** meets this in the live run above, through an example consumer. **Abigail's host adapter does not consume Milcah yet.** Its M2.1 host work is in progress, and M2.2 integration is listed after it. This is therefore an independently exercised contract, not an integration.
+
+The Keturah capability is declared, but no installed host has discovered or invoked it. Placement is not exercised by either harness. Cross-paragraph links are scored only in the whole-document path; per-segment extraction still cannot link across segments. Temperature cannot be set on this route, so variation is sampled by repeats.
+
+## Reproduce
+
+```sh
+# holdout (new arm, then baseline)
+.venv/bin/python experiments/polarity_holdout.py --arm new --repeats 3 --out new.jsonl
+mkdir -p /tmp/b && git archive 2dcafa3 src | tar -x -C /tmp/b
+MILCAH_SRC=/tmp/b/src MILCAH_SRC_COMMIT=$(git rev-parse 2dcafa3) \
+  .venv/bin/python experiments/polarity_holdout.py --arm baseline --repeats 3 --out base.jsonl
+.venv/bin/python experiments/polarity_holdout.py --summarise new.jsonl
+# consult contract
+.venv/bin/python experiments/consult_live.py --repeats 2 --out consult.jsonl
+.venv/bin/python experiments/consult_live.py --rescore consult.jsonl
+milcah consult request.json --claude-model claude-opus-5-5   # one call; no route -> provider_unavailable
+.venv/bin/python -m pytest -q
+```
+
+Recorded inputs, raw outputs and scores are in `experiments/results/2026-12-09-polarity-holdout-*` and `2026-12-09-consult-live-1df0fbe*`.
+
+## Next
+
+1. Ask for an explicit conflict link between opposed conclusions, then re-run the two-speaker case under a new precommitted key.
+2. Coordinate the consult contract with Abigail PR #1 once its M2.1 host exists. Offer the Keturah declaration for host discovery.
+3. Owner questions remain open: the testimony vs consensus policy (OQ-005, proposed) and which Abigail intent a scrutiny may inform (OQ-001).

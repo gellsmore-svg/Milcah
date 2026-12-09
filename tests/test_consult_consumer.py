@@ -61,3 +61,19 @@ def test_invalid_result_is_not_retained(monkeypatch):
     outcome = ledger.consider("c1", "x", None)
     assert outcome["retained"] is False and "adopted must be false" in outcome["errors"]
     assert ledger.proposed == {}
+
+
+def test_support_for_a_reconstruction_is_not_support_for_a_held_statement():
+    case = CASES["missing-ground"]
+    reply = json.dumps([
+        _u("u1", "primitive", case["held"]["p1"]),
+        _u("u3", "claim", case["candidate"]),
+        {**_u("u4", "enthymeme", None, links=[("u3", "premise", "supports")],
+              groups=[{"polarity": "supports", "quotes": [case["candidate"]]}]),
+         "reconstructed": True, "text": "The release condition is not met."},
+        _u("u5", "conclusion", case["held"]["p3"], links=[("u4", "premise", "undermines")]),
+    ])
+    ledger = HeldStatements(case["held"])
+    outcome = ledger.consider("c1", case["candidate"], lambda prompt: reply)
+    checks = live.score(case, outcome, ledger)
+    assert checks["support_ok"] is True
