@@ -241,7 +241,9 @@ _POLARITY_GUIDANCE = (
     "separate groups are independent alternatives. A statement that a needed ground is absent, "
     "unchecked or not yet available is neither support nor contrary evidence: do not put it in a "
     'ground group; list it in missing_grounds as {"needed": <short description>, "source_quote": '
-    "<exact substring or null>}. Use missing_grounds [] where nothing needed is missing.\n"
+    "<exact substring or null>}. Use missing_grounds [] where nothing needed is missing. A statement of "
+    "absence is never contrary evidence: do not link it, in depends_on or a ground group, to the unit it "
+    "leaves unsupported, with any polarity. Contrary evidence is a positive reason to reject or doubt a unit.\n"
     "Conflict: when two units cannot both be accepted as stated (they contradict each other, or assert "
     "opposed conclusions about the same matter), add to one of them a depends_on item "
     '{"key": <the other unit>, "relation": "conflicts", "polarity": "undermines"}. A conflict is symmetric; '

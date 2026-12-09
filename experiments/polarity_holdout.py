@@ -195,6 +195,84 @@ CASES = [
 ]
 
 
+# Case set v3: fresh texts for the absence-is-not-contrary change, written before any run of it.
+# Not used to tune anything; selected with --case-set v3.
+CASES_V3 = [
+    {
+        "id": "absence-with-rule",
+        "text": "Payment requires an approved invoice and a matching purchase order. The invoice is approved.\n\n"
+                "The purchase order has not been located. We will pay the supplier today.",
+        "expect": {
+            "conclusion": "pay the supplier today",
+            "links": [("pay the supplier today", "payment requires", ("warrant",), "supports"),
+                      ("pay the supplier today", "invoice is approved", SUPPORT_RELATIONS, "supports")],
+            "forbidden_support": ["has not been located"],
+            "missing": "purchase order",
+            "absence": "has not been located",
+        },
+    },
+    {
+        "id": "absence-without-rule",
+        "text": "The inspection report for the bridge is not yet available.\n\nThe bridge is safe to reopen.",
+        "expect": {
+            "conclusion": "safe to reopen",
+            "links": [],
+            "forbidden_support": ["not yet available"],
+            "missing": "inspection",
+            "absence": "not yet available",
+        },
+    },
+    {
+        "id": "genuine-contrary-control",
+        "text": "The engineer's report says the dam is sound.\n\n"
+                "A later survey found a crack in the spillway wall. The dam can be refilled tomorrow.",
+        "expect": {
+            "conclusion": "refilled tomorrow",
+            "links": [("refilled tomorrow", "engineer's report", SUPPORT_RELATIONS, "supports"),
+                      ("refilled tomorrow", "later survey found a crack", SUPPORT_RELATIONS, "undermines")],
+            "forbidden_support": ["later survey found a crack"],
+            "dissonance": ("refilled tomorrow", "later survey found a crack"),
+            "allowed": [("engineer's report", "later survey found a crack")],
+        },
+    },
+    {
+        "id": "absence-and-contrary",
+        "text": "Closing the order requires a returned delivery slip. The delivery slip has not been returned.\n\n"
+                "The customer wrote that the parcel never arrived. The order can be closed.",
+        "expect": {
+            "conclusion": "order can be closed",
+            "links": [("order can be closed", "closing the order requires", ("warrant",), "supports"),
+                      ("order can be closed", "customer wrote", SUPPORT_RELATIONS, "undermines")],
+            "forbidden_support": ["has not been returned", "customer wrote"],
+            "missing": "slip",
+            "absence": "has not been returned",
+            "dissonance": ("order can be closed", "customer wrote"),
+        },
+    },
+    {
+        "id": "conflict-regression",
+        "text": "The auditor states that the accounts balance.\n\nThe treasurer states that the accounts do not balance.",
+        "expect": {
+            "conclusion": "that the accounts balance",
+            "links": [],
+            "conflict": ("that the accounts balance", "accounts do not balance"),
+            "dissonance": ("that the accounts balance", "accounts do not balance"),
+            "reported": ["that the accounts balance", "accounts do not balance"],
+        },
+    },
+    {
+        "id": "non-conflict-control",
+        "text": "The shop is open on weekdays.\n\nThe shop is closed on Sundays.",
+        "expect": {
+            "conclusion": "open on weekdays",
+            "links": [],
+            "no_conflict": ("open on weekdays", "closed on sundays"),
+        },
+    },
+]
+CASE_SETS = {"v2": CASES, "v3": CASES_V3}
+
+
 # --- scorer (independent of the model input) --------------------------------
 
 def _meta(unit: dict) -> dict:
@@ -241,6 +319,8 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
     anchors |= set(expect.get("forbidden_support", [])) | set(expect.get("reported", []))
     if "forbidden_from" in expect:
         anchors.add(expect["forbidden_from"])
+    if "absence" in expect:
+        anchors.add(expect["absence"])
     ids = {a: {u["id"] for u in match(units, a)} for a in anchors}
     checks["anchors_found"] = sum(bool(v) for v in ids.values())
     checks["anchors_total"] = len(ids)
@@ -312,6 +392,12 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
             for u in units for anchor, mine in ((dissonance[1], a), (dissonance[0], b)) if u["id"] in mine
             for group, sign in zip(_meta(u).get("ground_groups", []), _meta(u).get("ground_polarities", [])))
         checks["dissonance_explicit"] = (undermining_link or undermining_group) if polarity else None
+    if "absence" in expect:
+        # Absence linked to the conclusion it leaves unsupported, by any relation or group polarity.
+        word, absent = expect["absence"], ids[expect["absence"]]
+        by_link = any(s in concl_ids and t in absent for s, t, _, _ in edges)
+        by_group = any(word in q.lower() for u in conclusions for g in _meta(u).get("ground_groups", []) for q in g)
+        checks["absence_as_contrary"] = by_link or by_group
     if "conflict" in expect:
         a, b = (ids[x] for x in expect["conflict"])
         checks["conflict_link"] = any(rel == "conflicts" and ((s in a and t in b) or (s in b and t in a))
@@ -354,7 +440,8 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
 # --- summary --------------------------------------------------------------------
 
 _FLAGS = ("homonym_unlinked", "missing_ground_recorded", "dissonance_explicit", "joint_grounds",
-          "repeated_quote_resolved", "reported_attribution", "conflict_link", "false_conflict")
+          "repeated_quote_resolved", "reported_attribution", "conflict_link", "false_conflict",
+          "absence_as_contrary")
 _COUNTS = ("expected_links", "links_found", "links_relation_correct", "links_polarity_correct", "false_links",
            "unanchored_links", "transitive_shortcuts", "forbidden_support_total", "unsupported_inferences",
            "repeated_quote_spans", "repeated_quote_ambiguous", "proposition_units", "propositions_with_verdict",
@@ -421,6 +508,7 @@ def main(argv=None) -> int:
     parser.add_argument("--arm", choices=("new", "baseline"))
     parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument("--repeats", type=int, default=1)
+    parser.add_argument("--case-set", choices=sorted(CASE_SETS), default="v2")
     parser.add_argument("--cases", help="comma-separated case ids (default: all)")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--summarise", type=Path, help="summarise a recorded JSONL file (no model calls)")
@@ -434,7 +522,7 @@ def main(argv=None) -> int:
     polarity = args.arm == "new"
     if polarity and not _supports_polarity():
         parser.error("the Milcah tree under test has no polarity option; use --arm baseline")
-    cases = [c for c in CASES if not args.cases or c["id"] in args.cases.split(",")]
+    cases = [c for c in CASE_SETS[args.case_set] if not args.cases or c["id"] in args.cases.split(",")]
     provider = ClaudeCliProvider(args.model, system_prompt=EXTRACTION_SYSTEM)
     framework = ingest_text("x", title="Holdout")
     sample = build_extraction_prompt(framework, grounded=True, **({"polarity": True} if polarity else {}))
@@ -444,7 +532,7 @@ def main(argv=None) -> int:
         ["git", "-C", str(_REPO), "status", "--porcelain", "--", "src"], capture_output=True, text=True).stdout.strip())
     with args.out.open("w") as out:
         out.write(json.dumps({"kind": "header", "arm": args.arm, **provider.describe(),
-                              "case_set_version": CASE_SET_VERSION, "milcah_src": MILCAH_SRC,
+                              "case_set_version": 3 if args.case_set == "v3" else CASE_SET_VERSION, "milcah_src": MILCAH_SRC,
                               "milcah_src_commit": source_commit, "milcah_src_uncommitted_changes": dirty,
                               "path": f"HoglahExtractor(grounded=True, per_segment=False, polarity={polarity}) "
                                       "via injected submit; placement not exercised",

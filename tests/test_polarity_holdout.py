@@ -169,3 +169,42 @@ def test_non_conflict_control_flags_a_false_conflict():
     assert checks["false_conflict"] is True and checks["false_links"] == 1
     clean = holdout.score_case(CASES["different-time-control"], units[:1], polarity=True)
     assert clean["false_conflict"] is False
+
+
+V3 = {c["id"]: c for c in holdout.CASES_V3}
+
+
+def _units_v3(case_id, items):
+    framework = ingest_text(V3[case_id]["text"], title="Holdout")
+    units = parse_extraction_response(json.dumps(items), framework, grounded=True, polarity=True)
+    return [{"id": u.id, "type": u.type.value, "text": u.text, "depends_on": u.depends_on,
+             "metadata": u.metadata} for u in units]
+
+
+def test_v3_cases_are_new_and_anchors_present():
+    assert len(V3) == 6 and not set(V3) & set(CASES)
+    v2_texts = {c["text"] for c in holdout.CASES}
+    for case in holdout.CASES_V3:
+        assert case["text"] not in v2_texts
+        expect = case["expect"]
+        anchors = {a for s, t, *_ in expect["links"] for a in (s, t)} | {expect["conclusion"]}
+        for key in ("absence", "conflict", "no_conflict", "dissonance"):
+            value = expect.get(key)
+            anchors |= {value} if isinstance(value, str) else set(value or ())
+        for anchor in anchors:
+            assert anchor in case["text"].lower(), (case["id"], anchor)
+
+
+def test_absence_linked_as_undermining_is_flagged_but_missing_record_is_not():
+    clean = _units_v3("absence-with-rule", [
+        _u("u1", "claim", "The purchase order has not been located."),
+        _u("u2", "conclusion", "We will pay the supplier today.",
+           missing=[{"needed": "matching purchase order", "source_quote": "The purchase order has not been located."}]),
+    ])
+    checks = holdout.score_case(V3["absence-with-rule"], clean, polarity=True)
+    assert checks["absence_as_contrary"] is False and checks["missing_ground_recorded"] is True
+    linked = _units_v3("absence-with-rule", [
+        _u("u1", "claim", "The purchase order has not been located."),
+        _u("u2", "conclusion", "We will pay the supplier today.", links=[("u1", "evidence", "undermines")]),
+    ])
+    assert holdout.score_case(V3["absence-with-rule"], linked, polarity=True)["absence_as_contrary"] is True
