@@ -208,3 +208,36 @@ def test_absence_linked_as_undermining_is_flagged_but_missing_record_is_not():
         _u("u2", "conclusion", "We will pay the supplier today.", links=[("u1", "evidence", "undermines")]),
     ])
     assert holdout.score_case(V3["absence-with-rule"], linked, polarity=True)["absence_as_contrary"] is True
+
+
+V4 = {c["id"]: c for c in holdout.CASES_V4}
+
+
+def test_v4_cases_are_fresh_and_anchored():
+    earlier = {c["text"] for c in holdout.CASES + holdout.CASES_V3}
+    assert len(V4) == 7
+    for case in holdout.CASES_V4:
+        assert case["text"] not in earlier
+        expect = case["expect"]
+        anchors = {a for s, t, *_ in expect["links"] for a in (s, t)} | {expect["conclusion"]}
+        anchors |= {a for pair in expect.get("allowed", []) for a in pair}
+        for key in ("conflict", "no_conflict", "dissonance"):
+            anchors |= set(expect.get(key, ()))
+        for anchor in anchors:
+            assert anchor in case["text"].lower(), (case["id"], anchor)
+
+
+def test_v4_polarity_sets_and_missing_any():
+    framework = ingest_text(V4["uncertain-testimony"]["text"], title="Holdout")
+    items = [_u("u1", "claim", "A passer-by thought the shop alarm had not gone off during the night."),
+             _u("u2", "conclusion", "The shop alarm worked correctly during the night.",
+                links=[("u1", "evidence", "unknown")])]
+    units = [{"id": u.id, "type": u.type.value, "text": u.text, "depends_on": u.depends_on, "metadata": u.metadata}
+             for u in parse_extraction_response(json.dumps(items), framework, grounded=True, polarity=True)]
+    checks = holdout.score_case(V4["uncertain-testimony"], units, polarity=True)
+    assert checks["links_polarity_correct"] == 1 and checks["unsupported_inferences"] == 0
+    items[1]["depends_on"][0]["polarity"] = "supports"
+    units = [{"id": u.id, "type": u.type.value, "text": u.text, "depends_on": u.depends_on, "metadata": u.metadata}
+             for u in parse_extraction_response(json.dumps(items), framework, grounded=True, polarity=True)]
+    checks = holdout.score_case(V4["uncertain-testimony"], units, polarity=True)
+    assert checks["links_polarity_correct"] == 0 and checks["unsupported_inferences"] == 1

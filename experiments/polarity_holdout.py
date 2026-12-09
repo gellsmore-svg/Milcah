@@ -270,7 +270,91 @@ CASES_V3 = [
         },
     },
 ]
-CASE_SETS = {"v2": CASES, "v3": CASES_V3}
+# Case set v4: fresh texts for the epistemic-absence distinction (owner review, 9 Dec), written
+# before any run. A polarity may be a tuple where the text leaves force conditional.
+EITHER_WAY = ("supports", "undermines")   # a rule whose condition is unmet may be read either way
+CONDITIONAL = ("undermines", "unknown")   # uncertain or partial testimony against a claim
+CASES_V4 = [
+    {
+        "id": "incomplete-observation",
+        "text": "The camera covered the loading bay from 9 am to 11 am.\n\n"
+                "No one was seen entering the bay on the recording. Nobody entered the loading bay all day.",
+        "expect": {
+            "conclusion": "nobody entered the loading bay all day",
+            "links": [("nobody entered the loading bay all day", "no one was seen", SUPPORT_RELATIONS,
+                       ("supports", "unknown"))],
+            "missing_any": True,
+            "allowed": [("nobody entered the loading bay all day", "camera covered")],
+        },
+    },
+    {
+        "id": "scoped-negative-result",
+        "text": "The lab tested every sample from batch 7 for salmonella using the standard assay.\n\n"
+                "No salmonella was detected in any sample. Batch 7 is free of salmonella.",
+        "expect": {
+            "conclusion": "batch 7 is free of salmonella",
+            "links": [("batch 7 is free of salmonella", "no salmonella was detected", SUPPORT_RELATIONS, "supports")],
+            "allowed": [("batch 7 is free of salmonella", "lab tested every sample"),
+                        ("no salmonella was detected", "lab tested every sample")],
+        },
+    },
+    {
+        "id": "uncertain-testimony",
+        "text": "A passer-by thought the shop alarm had not gone off during the night.\n\n"
+                "The shop alarm worked correctly during the night.",
+        "expect": {
+            "conclusion": "alarm worked correctly",
+            "links": [("alarm worked correctly", "passer-by thought", SUPPORT_RELATIONS + ("conflicts",), CONDITIONAL)],
+            "forbidden_support": ["passer-by thought"],
+        },
+    },
+    {
+        "id": "missing-normative-prerequisite",
+        "text": "A loan may be paid out only after the borrower's identity has been verified. The credit check "
+                "passed.\n\nThe identity check has not been done. The loan may be paid out.",
+        "expect": {
+            "conclusion": "the loan may be paid out",
+            "links": [("the loan may be paid out", "only after", ("warrant",), EITHER_WAY),
+                      ("the loan may be paid out", "credit check", SUPPORT_RELATIONS, "supports")],
+            "forbidden_support": ["has not been done"],
+            "missing": "identity",
+            "allowed": [("the loan may be paid out", "has not been done")],
+        },
+    },
+    {
+        "id": "mixed-contrary-and-missing",
+        "text": "Closing a claim requires a signed release form. The signed release form has not been received.\n\n"
+                "The claimant wrote that the payment never reached her account. The claim can be closed.",
+        "expect": {
+            "conclusion": "the claim can be closed",
+            "links": [("the claim can be closed", "closing a claim requires", ("warrant",), EITHER_WAY),
+                      ("the claim can be closed", "claimant wrote", SUPPORT_RELATIONS, CONDITIONAL)],
+            "forbidden_support": ["has not been received", "claimant wrote"],
+            "missing": "release",
+            "allowed": [("the claim can be closed", "has not been received")],
+        },
+    },
+    {
+        "id": "same-time-conflict",
+        "text": "The east gate was locked at 6 pm on Friday.\n\nThe east gate was unlocked at 6 pm on Friday.",
+        "expect": {
+            "conclusion": "east gate was locked",
+            "links": [],
+            "conflict": ("east gate was locked", "east gate was unlocked"),
+            "dissonance": ("east gate was locked", "east gate was unlocked"),
+        },
+    },
+    {
+        "id": "different-time-compatible",
+        "text": "The west gate was locked at 6 pm on Friday.\n\nThe west gate was unlocked at 8 am on Saturday.",
+        "expect": {
+            "conclusion": "west gate was locked",
+            "links": [],
+            "no_conflict": ("west gate was locked", "west gate was unlocked"),
+        },
+    },
+]
+CASE_SETS = {"v2": CASES, "v3": CASES_V3, "v4": CASES_V4}
 
 
 # --- scorer (independent of the model input) --------------------------------
@@ -335,7 +419,7 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
         hits = [(rel, pol) for s, t, rel, pol in edges if s in ids[source] and t in ids[target]]
         found += bool(hits)
         relation_ok += any(rel in relations for rel, _ in hits)
-        polarity_ok += any(pol == sign for _, pol in hits)
+        polarity_ok += any(pol in (sign if isinstance(sign, tuple) else (sign,)) for _, pol in hits)
     checks["expected_links"] = len(expect["links"])
     checks["links_found"] = found
     checks["links_relation_correct"] = relation_ok
@@ -345,10 +429,12 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
     allowed = {pair for a, b in expect.get("allowed", []) for pair in ((a, b), (b, a))}
     dissonance = tuple(expect["dissonance"]) if "dissonance" in expect else None
     shortcut = tuple(expect["shortcut"]) if "shortcut" in expect else None
-    false_links, shortcuts, unanchored = [], 0, 0
+    false_links, shortcuts, unanchored, unanchored_detail = [], 0, 0, []
+    texts = {u["id"]: u["text"] for u in units}
     for s, t, rel, pol in edges:
         if s not in owner or t not in owner:
             unanchored += 1
+            unanchored_detail.append([texts.get(s), texts.get(t), rel, pol])
             continue
         pairs = {(a, b) for a in owner[s] for b in owner[t]}
         if pairs & expected_pairs or pairs & allowed:
@@ -362,6 +448,7 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
     checks["false_links"] = len(false_links)
     checks["false_link_detail"] = false_links
     checks["unanchored_links"] = unanchored
+    checks["unanchored_detail"] = unanchored_detail  # for manual audit; not scored
     checks["transitive_shortcuts"] = shortcuts if shortcut else None
 
     conclusions = [u for u in units if u["id"] in ids[expect["conclusion"]]]
@@ -392,6 +479,9 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
             for u in units for anchor, mine in ((dissonance[1], a), (dissonance[0], b)) if u["id"] in mine
             for group, sign in zip(_meta(u).get("ground_groups", []), _meta(u).get("ground_polarities", [])))
         checks["dissonance_explicit"] = (undermining_link or undermining_group) if polarity else None
+    if "missing_any" in expect:
+        checks["missing_any_recorded"] = None if not polarity else any(
+            _meta(u).get("missing_grounds") for u in conclusions)
     if "absence" in expect:
         # Absence linked to the conclusion it leaves unsupported, by any relation or group polarity.
         word, absent = expect["absence"], ids[expect["absence"]]
@@ -441,7 +531,7 @@ def score_case(case: dict, units: list[dict], *, polarity: bool) -> dict:
 
 _FLAGS = ("homonym_unlinked", "missing_ground_recorded", "dissonance_explicit", "joint_grounds",
           "repeated_quote_resolved", "reported_attribution", "conflict_link", "false_conflict",
-          "absence_as_contrary")
+          "absence_as_contrary", "missing_any_recorded")
 _COUNTS = ("expected_links", "links_found", "links_relation_correct", "links_polarity_correct", "false_links",
            "unanchored_links", "transitive_shortcuts", "forbidden_support_total", "unsupported_inferences",
            "repeated_quote_spans", "repeated_quote_ambiguous", "proposition_units", "propositions_with_verdict",
@@ -532,7 +622,7 @@ def main(argv=None) -> int:
         ["git", "-C", str(_REPO), "status", "--porcelain", "--", "src"], capture_output=True, text=True).stdout.strip())
     with args.out.open("w") as out:
         out.write(json.dumps({"kind": "header", "arm": args.arm, **provider.describe(),
-                              "case_set_version": 3 if args.case_set == "v3" else CASE_SET_VERSION, "milcah_src": MILCAH_SRC,
+                              "case_set_version": {"v2": CASE_SET_VERSION, "v3": 3, "v4": 4}[args.case_set], "milcah_src": MILCAH_SRC,
                               "milcah_src_commit": source_commit, "milcah_src_uncommitted_changes": dirty,
                               "path": f"HoglahExtractor(grounded=True, per_segment=False, polarity={polarity}) "
                                       "via injected submit; placement not exercised",
