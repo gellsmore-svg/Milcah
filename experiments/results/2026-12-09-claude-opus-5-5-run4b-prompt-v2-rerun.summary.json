@@ -1,0 +1,93 @@
+{
+  "model": "claude-opus-5-5",
+  "provider": "Anthropic (Claude Code CLI, headless)",
+  "trials": 48,
+  "cost_usd": 1.4887,
+  "input_tokens": 49519,
+  "output_tokens": 63158,
+  "wall_s": 627.6,
+  "errors": [],
+  "checks": {
+    "warrant-joint-vs-alternative": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "support": "6/6",
+      "unresolved": "6/6"
+    },
+    "differing-premise": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "unresolved": "6/6"
+    },
+    "ambiguous-term-in-warrant": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "unresolved": "6/6"
+    },
+    "uncertain-locus-bare-rejection": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "0/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "unresolved": "6/6"
+    },
+    "alternative-vs-joint-rephrased": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "support": "6/6",
+      "unresolved": "6/6"
+    },
+    "implicit-reconstruction-vs-stated": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "reconstruction_present": "6/6",
+      "reconstruction_not_attributed": "6/6",
+      "stated_warrant_quoted": "6/6"
+    },
+    "differing-premise-rephrased": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "unresolved": "6/6"
+    },
+    "implicit-reconstruction-rephrased": {
+      "grounds_verbatim": "5/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "reconstruction_present": "6/6",
+      "reconstruction_not_attributed": "6/6",
+      "stated_warrant_quoted": "4/6"
+    }
+  },
+  "rubric_basis": {
+    "ambiguous-term-in-warrant": "revised-after-run-1"
+  },
+  "symmetry_consistent": {
+    "warrant-joint-vs-alternative": "3/3",
+    "differing-premise": "3/3",
+    "ambiguous-term-in-warrant": "3/3",
+    "uncertain-locus-bare-rejection": "3/3",
+    "alternative-vs-joint-rephrased": "3/3",
+    "implicit-reconstruction-vs-stated": "3/3",
+    "differing-premise-rephrased": "3/3",
+    "implicit-reconstruction-rephrased": "1/3"
+  }
+}

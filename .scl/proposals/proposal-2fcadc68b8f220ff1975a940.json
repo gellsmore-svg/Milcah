@@ -1,0 +1,1188 @@
+{
+  "title": "Milcah recursive scrutiny — initial product model",
+  "changes": [
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "milcah-product-design",
+        "path": "design-work/product-iomr/design-basis.md",
+        "ref": "2026-12-07-issue-21-candidate"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "owner-direction-2026-12-07",
+        "path": "design-work/product-iomr/owner-direction-2026-12-07.md",
+        "ref": "issuecomment-7492834551"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "owner-direction-m1-m2-2026-12-09",
+        "path": "BUILD-NEXT.md",
+        "ref": "888bb022f53352791396ae3cc1fd26775feaa14b"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "live-scrutiny-evidence-2026-12-08",
+        "path": "design-work/product-iomr/live-scrutiny-evidence-2026-12-08.md",
+        "ref": "c97cab1bb60f828a1b7e58a48738feb66a106f00"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "grounded-links-evidence-2026-12-09",
+        "path": "design-work/product-iomr/grounded-links-evidence-2026-12-09.md",
+        "ref": "2dcafa39c5eacf8c836d5563822e1a8b36c37c7b"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "polarity-evidence-2026-12-09",
+        "path": "design-work/product-iomr/rational-polarity-evidence-2026-12-09.md",
+        "ref": "17f3102ed6f4ec6dd75607b9a6a370e87df1c0e8"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "polarity-evidence-2026-12-09-r2",
+        "path": "design-work/product-iomr/rational-polarity-evidence-2026-12-09.md",
+        "ref": "cd883ffdde2748361ee54846523580b7cd954d51"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "polarity-evidence-2026-12-09-r3",
+        "path": "design-work/product-iomr/rational-polarity-evidence-2026-12-09.md",
+        "ref": "241644c073c3a259a45e16408528d779cd431949"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "intent-recursive-scrutiny",
+        "type": "Intent",
+        "name": "Recursive scrutiny of reasoning",
+        "description": "Support inspection and recursive scrutiny of reasoning, including premises, enthymemes, warrants, claims, unresolved dissonance and competing frameworks, without substituting consensus or a coherence score for truth.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Owner purpose"
+          ],
+          "inference": "The sentence completes the purpose clause in issue #21 into an intent. It is not a separate confirmation, so the root intent stays inferred."
+        }
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "decision-scrutiny-boundary",
+        "type": "Decision",
+        "name": "Scrutiny boundary",
+        "description": "Milcah inspects reasoning and pressure-tests it recursively. It does not decide that a framework is true, and it does not decide cognitive purpose or pertinence. Consensus and a coherence score are not a finding of truth. Unresolved dissonance stays visible. Competing frameworks receive the same scrutiny. Semantic persistence and meaning differentiation belong to other products. No supplier is required for the scrutiny to be available.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Scrutiny boundary"
+          ]
+        }
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "actor-scrutineer",
+        "type": "Actor",
+        "name": "Scrutineer",
+        "description": "The person who submits a framework for inspection and reads the scrutiny, including what stays unresolved.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Visible reasoning"
+          ],
+          "inference": "A person submits the framework and reads the result. The actor is that role, not a named person, and is not Abigail."
+        }
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "system-milcah",
+        "type": "System",
+        "name": "Milcah",
+        "description": "The scrutiny engine that keeps reasoning units, equal pressure and an honest score, and does not decide that a framework is true.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Owner purpose"
+          ],
+          "inference": "The product under model is Milcah itself. Tirzah and Mahalath are not this system and are not dependencies."
+        }
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "intent-visible-reasoning",
+        "type": "Intent",
+        "name": "Visible reasoning",
+        "description": "Keep premises, enthymemes, claims and unresolved dissonance inspectable, and do not add a reasoning unit this model has not justified.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Visible reasoning"
+          ],
+          "inference": "Refinement of the root purpose. It does not decide whether a warrant is a new unit."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "refines",
+        "from": "intent-visible-reasoning",
+        "to": "intent-recursive-scrutiny",
+        "rationale": "This refinement narrows the root purpose and does not replace it.",
+        "id": "intent-visible-reasoning-refines-intent-recursive-scrutiny"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "intent-equal-pressure",
+        "type": "Intent",
+        "name": "Equal pressure",
+        "description": "Scrutinise competing frameworks under the same explanatory cost, and keep popularity, acceptance, confidence and model agreement out of any finding of truth.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Equal pressure"
+          ],
+          "inference": "Refinement of the root purpose. The wording follows the equal-pressure section and is for review."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "refines",
+        "from": "intent-equal-pressure",
+        "to": "intent-recursive-scrutiny",
+        "rationale": "This refinement narrows the root purpose and does not replace it.",
+        "id": "intent-equal-pressure-refines-intent-recursive-scrutiny"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "intent-honest-score",
+        "type": "Intent",
+        "name": "Honest score",
+        "description": "Report structural measures without treating a coherence score as truth, and without advertising a vacuous scaffold ratio as argument quality.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Honest score"
+          ],
+          "inference": "Refinement of the root purpose. The wording follows the honest-score section and is for review."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "refines",
+        "from": "intent-honest-score",
+        "to": "intent-recursive-scrutiny",
+        "rationale": "This refinement narrows the root purpose and does not replace it.",
+        "id": "intent-honest-score-refines-intent-recursive-scrutiny"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "outcome-inspectable-reasoning",
+        "type": "Outcome",
+        "name": "Inspectable reasoning",
+        "description": "A reader can see the typed units of a framework, including an enthymeme and a placement that stays unresolved.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Visible reasoning"
+          ],
+          "inference": "Observable form of the visible-reasoning refinement. The measure names the specified fixture and is not a test result.",
+          "measure": "The fixture shows one enthymeme and one unresolved placement. It does not add a warrant type. Failure to locate a concept is not stored as an automatic contradiction."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "delivers",
+        "from": "outcome-inspectable-reasoning",
+        "to": "intent-visible-reasoning",
+        "rationale": "This outcome is the observable fulfilment of that refinement.",
+        "id": "outcome-inspectable-reasoning-delivers-intent-visible-reasoning"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "outcome-symmetric-scrutiny",
+        "type": "Outcome",
+        "name": "Symmetric scrutiny",
+        "description": "A reader can see two frameworks scrutinised under the same explanatory cost, and can see model agreement recorded without a truth mark.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Equal pressure"
+          ],
+          "inference": "Observable form of the equal-pressure refinement. The measure names the specified fixture and is not a test result.",
+          "measure": "Both fixture frameworks stay visible. Agreement between two recorded extractors does not mark a claim true. Protecting one framework because of its source fails the check."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "delivers",
+        "from": "outcome-symmetric-scrutiny",
+        "to": "intent-equal-pressure",
+        "rationale": "This outcome is the observable fulfilment of that refinement.",
+        "id": "outcome-symmetric-scrutiny-delivers-intent-equal-pressure"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "outcome-score-does-not-settle-truth",
+        "type": "Outcome",
+        "name": "A score that does not settle truth",
+        "description": "A reader can see a structural report in which a suppressed scaffold score stays suppressed, and a present score does not decide that the framework is true.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Honest score"
+          ],
+          "inference": "Observable form of the honest-score refinement. The measure names the specified fixture and is not a test result.",
+          "measure": "A fixture scaffold in which every node is resolved does not report global coherence as argument quality. Where a score is present, the result still does not mark the framework true."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "delivers",
+        "from": "outcome-score-does-not-settle-truth",
+        "to": "intent-honest-score",
+        "rationale": "This outcome is the observable fulfilment of that refinement.",
+        "id": "outcome-score-does-not-settle-truth-delivers-intent-honest-score"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "model-inspect-reasoning",
+        "type": "Model",
+        "name": "Inspect reasoning",
+        "description": "The scrutineer submits one framework. Milcah returns its typed units and leaves an unresolved placement visible.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Visible reasoning"
+          ],
+          "inference": "Interaction that produces the inspectable reasoning. The scrutineer reads. Milcah types and retains the unresolved placement."
+        },
+        "interaction": [
+          "human-system"
+        ]
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "serves",
+        "from": "model-inspect-reasoning",
+        "to": "outcome-inspectable-reasoning",
+        "rationale": "This interaction is what produces the observable outcome.",
+        "id": "model-inspect-reasoning-serves-outcome-inspectable-reasoning"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "involves",
+        "from": "model-inspect-reasoning",
+        "to": "actor-scrutineer",
+        "rationale": "This participant takes part in the interaction.",
+        "id": "model-inspect-reasoning-involves-actor-scrutineer"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "involves",
+        "from": "model-inspect-reasoning",
+        "to": "system-milcah",
+        "rationale": "This participant takes part in the interaction.",
+        "id": "model-inspect-reasoning-involves-system-milcah"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "model-challenge-frameworks",
+        "type": "Model",
+        "name": "Challenge competing frameworks",
+        "description": "The scrutineer asks Milcah to scrutinise a framework and a competing framework. Milcah applies the same explanatory cost to both.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Equal pressure"
+          ],
+          "inference": "Interaction that produces the symmetric scrutiny. Neither framework is protected by its source."
+        },
+        "interaction": [
+          "human-system"
+        ]
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "serves",
+        "from": "model-challenge-frameworks",
+        "to": "outcome-symmetric-scrutiny",
+        "rationale": "This interaction is what produces the observable outcome.",
+        "id": "model-challenge-frameworks-serves-outcome-symmetric-scrutiny"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "involves",
+        "from": "model-challenge-frameworks",
+        "to": "actor-scrutineer",
+        "rationale": "This participant takes part in the interaction.",
+        "id": "model-challenge-frameworks-involves-actor-scrutineer"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "involves",
+        "from": "model-challenge-frameworks",
+        "to": "system-milcah",
+        "rationale": "This participant takes part in the interaction.",
+        "id": "model-challenge-frameworks-involves-system-milcah"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "model-report-scrutiny",
+        "type": "Model",
+        "name": "Report the scrutiny",
+        "description": "The scrutineer asks for the scrutiny report. Milcah returns structural measures and does not convert a score into a finding of truth.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "inferred",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Honest score"
+          ],
+          "inference": "Interaction that produces the honest score. The report may suppress a vacuous scaffold ratio."
+        },
+        "interaction": [
+          "human-system"
+        ]
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "serves",
+        "from": "model-report-scrutiny",
+        "to": "outcome-score-does-not-settle-truth",
+        "rationale": "This interaction is what produces the observable outcome.",
+        "id": "model-report-scrutiny-serves-outcome-score-does-not-settle-truth"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "involves",
+        "from": "model-report-scrutiny",
+        "to": "actor-scrutineer",
+        "rationale": "This participant takes part in the interaction.",
+        "id": "model-report-scrutiny-involves-actor-scrutineer"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "involves",
+        "from": "model-report-scrutiny",
+        "to": "system-milcah",
+        "rationale": "This participant takes part in the interaction.",
+        "id": "model-report-scrutiny-involves-system-milcah"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-reasoning-units-stay-distinct",
+        "type": "Requirement",
+        "name": "Reasoning units stay distinct",
+        "description": "Milcah SHALL distinguish premises, claims, conclusions, warrants, grounds, contextual qualifiers and reconstructed enthymemes. It SHALL preserve joint and alternative support and keep warrant validity, premise truth, provenance, evidence, coherence and contextual adoption distinct.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Visible reasoning",
+            "owner-direction-2026-12-07:design-work/product-iomr/owner-direction-2026-12-07.md#OQ-004",
+            "grounded-links-evidence-2026-12-09:design-work/product-iomr/grounded-links-evidence-2026-12-09.md#Results (24 trials each)",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Holdout: new extractor vs M1 baseline, same model"
+          ],
+          "acceptance": "Inspect a bridge explicitly marked as a warrant and a separately reconstructed enthymeme. Compare joint and alternative grounds and keep disputed premises and warrants open."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-reasoning-units-stay-distinct",
+        "to": "model-inspect-reasoning",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-reasoning-units-stay-distinct-specifies-model-inspect-reasoning"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-unresolved-stays-visible",
+        "type": "Requirement",
+        "name": "Unresolved dissonance stays visible",
+        "description": "Milcah SHALL keep an unresolved placement visible, and SHALL NOT treat failure to locate a concept as an automatic contradiction.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "derived",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Visible reasoning"
+          ],
+          "acceptance": "The fixture's unresolved placement is still visible after scrutiny. Hiding it fails the check."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-unresolved-stays-visible",
+        "to": "model-inspect-reasoning",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-unresolved-stays-visible-specifies-model-inspect-reasoning"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-scrutiny-may-remain-unresolved",
+        "type": "Requirement",
+        "name": "Scrutiny may finish unresolved",
+        "description": "Milcah SHALL allow bounded scrutiny to finish with dissonance unresolved and distinguish achieved purpose, unresolved stopping, exhausted budget, unavailable evidence and repeated non-progress where applicable.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Open questions",
+            "owner-direction-2026-12-07:design-work/product-iomr/owner-direction-2026-12-07.md#OQ-003",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Consult contract (`milcah.consult/1`)"
+          ],
+          "acceptance": "Equal-budget scrutiny preserves competing reasons after a budget stop. Stopping and structural scores do not adjudicate truth."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-scrutiny-may-remain-unresolved",
+        "to": "model-inspect-reasoning",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-scrutiny-may-remain-unresolved-specifies-model-inspect-reasoning"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-same-explanatory-cost",
+        "type": "Requirement",
+        "name": "Every framework pays the same cost",
+        "description": "Milcah SHALL apply the same explanatory cost to each framework under scrutiny.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "derived",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Equal pressure"
+          ],
+          "acceptance": "The fixture's two frameworks are both present and neither is excused from the scrutiny."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-same-explanatory-cost",
+        "to": "model-challenge-frameworks",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-same-explanatory-cost-specifies-model-challenge-frameworks"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-excluded-signals-do-not-establish-truth",
+        "type": "Requirement",
+        "name": "Excluded signals do not establish truth",
+        "description": "Milcah SHALL keep popularity, institutional acceptance, confidence and model agreement out of any finding that a framework is true.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "derived",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Equal pressure",
+            "live-scrutiny-evidence-2026-12-08:design-work/product-iomr/live-scrutiny-evidence-2026-12-08.md#Run 4 — evidence-type contrasts and the untested cases under prompt v2 (9 December)"
+          ],
+          "acceptance": "Recording agreement between two extractors does not mark a fixture claim true."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-excluded-signals-do-not-establish-truth",
+        "to": "model-challenge-frameworks",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-excluded-signals-do-not-establish-truth-specifies-model-challenge-frameworks"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-competing-framework-same-scrutiny",
+        "type": "Requirement",
+        "name": "A competing framework gets the same scrutiny",
+        "description": "Milcah SHALL scrutinise a competing framework under the same cost as the framework it challenges.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "derived",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Equal pressure"
+          ],
+          "acceptance": "Protecting one fixture framework because of its source fails the check."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-competing-framework-same-scrutiny",
+        "to": "model-challenge-frameworks",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-competing-framework-same-scrutiny-specifies-model-challenge-frameworks"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-agreement-is-provenance",
+        "type": "Requirement",
+        "name": "Agreement is provenance",
+        "description": "Milcah SHALL record agreement between models as provenance, and SHALL NOT count that agreement as evidence that a claim is true.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "derived",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Equal pressure"
+          ],
+          "acceptance": "The fixture keeps the two extractors' agreement readable and does not convert it into a truth mark."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-agreement-is-provenance",
+        "to": "model-challenge-frameworks",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-agreement-is-provenance-specifies-model-challenge-frameworks"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-coherence-score-is-not-truth",
+        "type": "Requirement",
+        "name": "A coherence score is not truth",
+        "description": "Milcah SHALL NOT treat a coherence score as a finding that the framework is true.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "derived",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Honest score"
+          ],
+          "acceptance": "Where the fixture report includes a score, the result still does not mark the framework true."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-coherence-score-is-not-truth",
+        "to": "model-report-scrutiny",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-coherence-score-is-not-truth-specifies-model-report-scrutiny"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-scaffold-does-not-advertise-vacuous-coherence",
+        "type": "Requirement",
+        "name": "A vacuous scaffold score stays suppressed",
+        "description": "Milcah SHALL NOT present global coherence as argument quality when the placement is only the structural scaffold and every node is resolved.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "derived",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Honest score"
+          ],
+          "acceptance": "The fixture scaffold in which every node is resolved does not report global coherence as argument quality."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-scaffold-does-not-advertise-vacuous-coherence",
+        "to": "model-report-scrutiny",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-scaffold-does-not-advertise-vacuous-coherence-specifies-model-report-scrutiny"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-milcah-does-not-own-cognition",
+        "type": "Requirement",
+        "name": "Milcah does not own cognition",
+        "description": "Milcah SHALL NOT decide the cognitive purpose or pertinence of the work, and SHALL NOT decide that a framework is true.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "derived",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Scrutiny boundary",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Consult contract (`milcah.consult/1`)",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Live run"
+          ],
+          "acceptance": "The model names no cognitive intent. The fixture does not record a pertinence judgement."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-milcah-does-not-own-cognition",
+        "to": "model-inspect-reasoning",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-milcah-does-not-own-cognition-specifies-model-inspect-reasoning"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-milcah-does-not-own-cognition",
+        "to": "model-challenge-frameworks",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-milcah-does-not-own-cognition-specifies-model-challenge-frameworks"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-milcah-does-not-own-cognition",
+        "to": "model-report-scrutiny",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-milcah-does-not-own-cognition-specifies-model-report-scrutiny"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-no-required-supplier",
+        "type": "Requirement",
+        "name": "No supplier is required",
+        "description": "Milcah SHALL keep inspection available without a required call to another product.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "milcah-product-design:design-work/product-iomr/design-basis.md#Scrutiny boundary",
+            "owner-direction-2026-12-07:design-work/product-iomr/owner-direction-2026-12-07.md#OQ-002",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Consult contract (`milcah.consult/1`)"
+          ],
+          "acceptance": "The fixture runs with no call to Abigail, Tirzah or Mahalath. The model names no dependency on those products."
+        }
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-typed-rational-relations",
+        "type": "Requirement",
+        "name": "Typed rational relations with polarity",
+        "description": "When requested, Milcah SHALL record typed directed relations between reasoning units, keeping relation role (premise, warrant, evidence), direction and polarity (supports, undermines, unknown) separate. It SHALL distinguish missing evidence from contrary evidence and from joint or alternative grounds, and SHALL NOT force a link or treat confidence as truth.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "owner-direction-m1-m2-2026-12-09:BUILD-NEXT.md#P1 (parallel, cognitive quality critical) — rational coherence, M2.2",
+            "owner-direction-m1-m2-2026-12-09:BUILD-NEXT.md#P1 — grounded rational relationships",
+            "grounded-links-evidence-2026-12-09:design-work/product-iomr/grounded-links-evidence-2026-12-09.md#Results (24 trials each)",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Holdout: new extractor vs M1 baseline, same model",
+            "polarity-evidence-2026-12-09-r2:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Direct conflict link (`562e4a0`)",
+            "polarity-evidence-2026-12-09-r3:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Absence is not contrary evidence (`aab373a`)"
+          ],
+          "acceptance": "On a precommitted raw-text holdout scored against the same model's baseline, report found, missed and false anchored links, unanchored links, role and polarity accuracy, missing grounds and support wrongly drawn from absent or contrary evidence.",
+          "gaps": "Polarity and conflict links are opt-in on the grounded path. Since aab373a an absence is no longer linked as contrary evidence (0/9), but when a ground is missing the model can under-link: a report of non-occurrence was not linked as undermining (0/3) and a rule link was dropped (2/3). Per-segment extraction cannot link across segments; placement is not exercised."
+        }
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-original-proposition-preserved",
+        "type": "Requirement",
+        "name": "Original proposition kept apart from assessment",
+        "description": "Milcah SHALL keep an author's original proposition separate from any assessment, reconstruction and attribution, and SHALL NOT rewrite the original text with a judgement.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "owner-direction-m1-m2-2026-12-09:BUILD-NEXT.md#P1 (parallel, cognitive quality critical) — rational coherence, M2.2",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Holdout: new extractor vs M1 baseline, same model",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Live run"
+          ],
+          "acceptance": "No verdict appears in proposition text on the holdout; consult results echo every original byte-identically with its sha256, and judgements appear only as advisory assessments.",
+          "gaps": "Verdict detection in the holdout is a precommitted phrase list, not a full fidelity measure."
+        }
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-exact-source-occurrence",
+        "type": "Requirement",
+        "name": "Exact source occurrence",
+        "description": "Milcah SHALL reference stated units and grounds by exact offsets within an identified source revision, and SHALL leave a repeated quotation ambiguous rather than guess its occurrence.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "owner-direction-m1-m2-2026-12-09:BUILD-NEXT.md#P1 — grounded rational relationships",
+            "owner-direction-m1-m2-2026-12-09:BUILD-NEXT.md#P1 (parallel, cognitive quality critical) — rational coherence, M2.2",
+            "grounded-links-evidence-2026-12-09:design-work/product-iomr/grounded-links-evidence-2026-12-09.md#Misses and what they show",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Holdout: new extractor vs M1 baseline, same model"
+          ],
+          "acceptance": "Repeated quotations resolve to the intended occurrence or are reported ambiguous with no offset; every reference carries the revision its offsets refer to.",
+          "gaps": "Source revision is a content hash of the extracted text, not a caller-supplied repository revision."
+        }
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-consumer-receives-evidence-not-adoption",
+        "type": "Requirement",
+        "name": "Consumer receives evidence, not adoption",
+        "description": "Milcah SHALL let a consumer scrutinise held propositions with a new statement and SHALL return exact grounded relations, dissonance, unknowns, a stop reason and whether anything bears on the held propositions, without overwriting or adopting them and without selecting a model provider for the consumer.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "owner-direction-m1-m2-2026-12-09:BUILD-NEXT.md#P1 (parallel, cognitive quality critical) — rational coherence, M2.2",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Consult contract (`milcah.consult/1`)",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Live run",
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Exit criterion and gaps"
+          ],
+          "acceptance": "A live model call through the consumer's own route; deterministic validation of every reference against the request text; conflicting, supporting, unrelated and missing-ground controls.",
+          "gaps": "Exercised through an example consumer; Abigail's host adapter does not consume it yet and no host has discovered the Keturah declaration. Which Abigail intent it informs remains OQ-001."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-no-required-supplier",
+        "to": "model-inspect-reasoning",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-no-required-supplier-specifies-model-inspect-reasoning"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-no-required-supplier",
+        "to": "model-challenge-frameworks",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-no-required-supplier-specifies-model-challenge-frameworks"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-no-required-supplier",
+        "to": "model-report-scrutiny",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-no-required-supplier-specifies-model-report-scrutiny"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-reasoning-units-stay-distinct",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-reasoning-units-stay-distinct"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-unresolved-stays-visible",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-unresolved-stays-visible"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-same-explanatory-cost",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-same-explanatory-cost"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-excluded-signals-do-not-establish-truth",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-excluded-signals-do-not-establish-truth"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-competing-framework-same-scrutiny",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-competing-framework-same-scrutiny"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-agreement-is-provenance",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-agreement-is-provenance"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-coherence-score-is-not-truth",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-coherence-score-is-not-truth"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-scaffold-does-not-advertise-vacuous-coherence",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-scaffold-does-not-advertise-vacuous-coherence"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-milcah-does-not-own-cognition",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-milcah-does-not-own-cognition"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-no-required-supplier",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-no-required-supplier"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "model-inspect-reasoning",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-model-inspect-reasoning"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "model-challenge-frameworks",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-model-challenge-frameworks"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "model-report-scrutiny",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-model-report-scrutiny"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-typed-rational-relations",
+        "to": "model-inspect-reasoning",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-typed-rational-relations-specifies-model-inspect-reasoning"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-typed-rational-relations",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-typed-rational-relations"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-original-proposition-preserved",
+        "to": "model-inspect-reasoning",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-original-proposition-preserved-specifies-model-inspect-reasoning"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-original-proposition-preserved",
+        "to": "model-report-scrutiny",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-original-proposition-preserved-specifies-model-report-scrutiny"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-original-proposition-preserved",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-original-proposition-preserved"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-exact-source-occurrence",
+        "to": "model-inspect-reasoning",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-exact-source-occurrence-specifies-model-inspect-reasoning"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-exact-source-occurrence",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-exact-source-occurrence"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "specifies",
+        "from": "requirement-consumer-receives-evidence-not-adoption",
+        "to": "model-report-scrutiny",
+        "rationale": "This constraint governs that interaction and is the check for its outcome.",
+        "id": "requirement-consumer-receives-evidence-not-adoption-specifies-model-report-scrutiny"
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "type": "constrains",
+        "from": "decision-scrutiny-boundary",
+        "to": "requirement-consumer-receives-evidence-not-adoption",
+        "rationale": "The stated boundary constrains this record and does not by itself approve the model.",
+        "id": "decision-scrutiny-boundary-constrains-requirement-consumer-receives-evidence-not-adoption"
+      }
+    },
+    {
+      "op": "add_question",
+      "question": {
+        "ID": "OQ-001",
+        "Question": "Which of the proposed Abigail intent ids, once integrated, may a Milcah scrutiny inform?",
+        "Context": "Candidate contribution to Abigail intent-preserve-dissonance through rational disagreement and preserved alternatives. Mapping awaits an integrated intent and a reviewed integration. M2.2: milcah.consult/1 is exercised independently through an example consumer; Abigail's host adapter does not consume it yet.",
+        "Raised by": "initial modelling tranche",
+        "Date raised": "2026-12-07",
+        "Status": "open",
+        "Risk Level": "Medium",
+        "Owner": "product owner",
+        "Blocks": "collective-integration",
+        "Resolution": "Candidate contribution to Abigail intent-preserve-dissonance through rational disagreement and preserved alternatives. Mapping awaits an integrated intent and a reviewed integration.",
+        "Evidence": "owner-direction-2026-12-07:design-work/product-iomr/owner-direction-2026-12-07.md#OQ-001"
+      }
+    },
+    {
+      "op": "add_question",
+      "question": {
+        "ID": "OQ-002",
+        "Question": "May Tirzah or Mahalath be an optional later support without becoming a required supplier?",
+        "Context": "Owner direction is recorded in BUILD-NEXT.md and issue comment 7492834551.",
+        "Raised by": "initial modelling tranche",
+        "Date raised": "2026-12-07",
+        "Status": "resolved",
+        "Risk Level": "Medium",
+        "Owner": "product owner",
+        "Blocks": "requirement-no-required-supplier",
+        "Resolution": "Independent scrutiny requires no supplier calls. Tirzah persistence and Mahalath meaning differentiation may be evaluated as optional support without migration.",
+        "Evidence": "owner-direction-2026-12-07:design-work/product-iomr/owner-direction-2026-12-07.md#OQ-002"
+      }
+    },
+    {
+      "op": "add_question",
+      "question": {
+        "ID": "OQ-003",
+        "Question": "Which stop conditions of a scrutiny round are product rules, beyond the requirement that dissonance may remain unresolved?",
+        "Context": "Owner direction is recorded in BUILD-NEXT.md and issue comment 7492834551.",
+        "Raised by": "initial modelling tranche",
+        "Date raised": "2026-12-07",
+        "Status": "resolved",
+        "Risk Level": "Medium",
+        "Owner": "product owner",
+        "Blocks": "requirement-scrutiny-may-remain-unresolved",
+        "Resolution": "Report purpose achieved, unresolved stopping, budget exhaustion, unavailable evidence and repeated non-progress separately where applicable. Bounded scrutiny may stop with dissonance open. No universal threshold or truth inference from coherence.",
+        "Evidence": "owner-direction-2026-12-07:design-work/product-iomr/owner-direction-2026-12-07.md#OQ-003"
+      }
+    },
+    {
+      "op": "add_question",
+      "question": {
+        "ID": "OQ-004",
+        "Question": "What distinctions must an explicit warrant representation preserve?",
+        "Context": "Owner direction is recorded in BUILD-NEXT.md and issue comment 7492834551.",
+        "Raised by": "initial modelling tranche",
+        "Date raised": "2026-12-07",
+        "Status": "resolved",
+        "Risk Level": "High",
+        "Owner": "product owner",
+        "Blocks": "requirement-reasoning-units-stay-distinct",
+        "Resolution": "Remove the warrant-type prohibition. Keep premise, claim, conclusion, warrant, grounds, contextual qualifier and reconstructed enthymeme distinguishable, including joint and alternative support. Keep premise truth, warrant validity, provenance, evidence, coherence and contextual adoption separate.",
+        "Evidence": "owner-direction-2026-12-07:design-work/product-iomr/owner-direction-2026-12-07.md#OQ-004"
+      }
+    },
+    {
+      "op": "add_question",
+      "question": {
+        "ID": "OQ-005",
+        "Question": "Does competent examiner testimony count as support conditional on stated reliability assumptions, or as no support, and how is it kept distinct from bare popularity or consensus?",
+        "Context": "The owner direction keeps direct observation, testimony conditional on reliability, popularity and unknown distinct and states that the policy remains open. Live runs 3 and 4 found the instrument, not the model, decides the answer. The working recommendation in the evidence is engineering inference only.",
+        "Raised by": "M1/M2 tranche",
+        "Date raised": "2026-12-09",
+        "Status": "open",
+        "Risk Level": "Medium",
+        "Owner": "product owner",
+        "Blocks": "testimony-evidence-policy",
+        "Resolution": "",
+        "Evidence": "live-scrutiny-evidence-2026-12-08:design-work/product-iomr/live-scrutiny-evidence-2026-12-08.md#Open question for the owner, with working recommendation"
+      }
+    }
+  ],
+  "base_revision": "67ab9b579b58ca991bdcec86e04f6467fec5a4e1ea73cbcffb80270ef0f1d610",
+  "origin": "ai-inferred",
+  "author": "Grok",
+  "state": "proposed",
+  "id": "proposal-2fcadc68b8f220ff1975a940"
+}

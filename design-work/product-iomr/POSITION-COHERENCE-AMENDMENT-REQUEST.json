@@ -1,0 +1,92 @@
+{
+  "status": "Staged service amendment input, not applied, validated or approved; reconcile overlaps against latest proposal and append via reviewed service with exact expected revisions; no canonical edits.",
+  "proposal_id": "proposal-2fcadc68b8f220ff1975a940",
+  "base_revision": "67ab9b579b58ca991bdcec86e04f6467fec5a4e1ea73cbcffb80270ef0f1d610",
+  "expected_proposal_revision": "673742b083c656ae7cccd884a788fc8c51d031a8092a198c1189ccca8a28a8dc",
+  "changes": [
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "position-coherence-owner-20261209",
+        "path": "design-work/product-iomr/POSITION-COHERENCE-20261209.md",
+        "ref": "903d004b00a0d5ac9e4e8ceffe139357b8dfbbb0"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-scrutinise-substantiation-independently",
+        "type": "Requirement",
+        "name": "Scrutinise substantiation independently of dissonance",
+        "description": "Milcah SHALL identify applicable grounded coherence factors and warrants along consequential reasoning transitions, retaining explicit dissonance independently of gaps in substantive support and unknown assessment coverage. A lack of detected contradiction SHALL NOT imply adequate substantiation or truth, nor shall waypoint count establish warrant.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "position-coherence-owner-20261209:design-work/product-iomr/POSITION-COHERENCE-20261209.md#Milcah-specific boundary"
+          ],
+          "acceptance": "On a precommitted holdout distinguish well-supported discordant, speculative concordant, substantively concordant within assessed scope and incomplete assessment. Return exact grounds, gaps and contrary factors independently; show a new ground fills one transition without resolving a separate conflict.",
+          "gaps": "Candidate formalisation; reconcile overlap with existing requirements; not implemented or approved."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutinise-substantiation-independently-specifies-model-inspect-reasoning",
+        "type": "specifies",
+        "from": "requirement-scrutinise-substantiation-independently",
+        "to": "model-inspect-reasoning",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutinise-substantiation-independently-specifies-model-report-scrutiny",
+        "type": "specifies",
+        "from": "requirement-scrutinise-substantiation-independently",
+        "to": "model-report-scrutiny",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-scrutiny-does-not-confer-commitment",
+        "type": "Requirement",
+        "name": "Scrutiny does not decide commitment or authority",
+        "description": "Milcah SHALL return bounded advisory scrutiny of the participant's position, its reasoning transitions, gaps, dissonance and applicable scope without deciding the participant's commitment, replacing their position or conferring governing authority. A proposed purpose-relative sufficiency assessment remains a candidate policy, not a universal threshold.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "position-coherence-owner-20261209:design-work/product-iomr/POSITION-COHERENCE-20261209.md#Milcah-specific boundary"
+          ],
+          "acceptance": "Given two participants and one candidate, keep attributed statements and assessment separate; no detected bearing is not proof of no relationship. Show different scopes and purposes without assuming a governing position or adoption.",
+          "gaps": "Candidate formalisation; reconcile overlap with existing requirements; not implemented or approved."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutiny-does-not-confer-commitment-specifies-model-inspect-reasoning",
+        "type": "specifies",
+        "from": "requirement-scrutiny-does-not-confer-commitment",
+        "to": "model-inspect-reasoning",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutiny-does-not-confer-commitment-specifies-model-report-scrutiny",
+        "type": "specifies",
+        "from": "requirement-scrutiny-does-not-confer-commitment",
+        "to": "model-report-scrutiny",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
+    }
+  ]
+}

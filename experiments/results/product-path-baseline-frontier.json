@@ -1,0 +1,180 @@
+{
+  "model": "gpt-6.2-sol",
+  "route": "Codex CLI",
+  "calls": [
+    {
+      "input": "Extract the units of reasoning from the EXCERPT of the framework below. For each unit, give its type and its text.\nTypes (use exactly one per unit): observation, claim, primitive, assumption, commitment, bridge, enthymeme, conclusion.\nGuidance: observation = an observed phenomenon; claim = a plain assertion; primitive = an accepted starting point; assumption = temporary support; commitment = required for the framework to survive; bridge = a mechanism connecting layers; enthymeme = an unstated/implied step; conclusion = a derived endpoint.\n\nEXCERPT of the framework (framework title: Synthetic audit):\nThe inspection log records a successful restoration at 09:00. A supervisor says the backup also passed yesterday, but did not observe the test. Most staff call it reliable. Only a successful restoration together with a matching inventory can justify readiness. A later standalone restoration may justify a retry decision. The inventory is unavailable. Therefore current readiness remains unestablished.\n\nReply with ONLY a JSON array of objects like [{\"type\": \"claim\", \"text\": \"...\"}]. No prose.",
+      "output": "[\n  {\n    \"type\": \"observation\",\n    \"text\": \"The inspection log records a successful restoration at 09:00.\"\n  },\n  {\n    \"type\": \"claim\",\n    \"text\": \"A supervisor says the backup also passed yesterday, but did not observe the test.\"\n  },\n  {\n    \"type\": \"claim\",\n    \"text\": \"Most staff call it reliable.\"\n  },\n  {\n    \"type\": \"commitment\",\n    \"text\": \"Only a successful restoration together with a matching inventory can justify readiness.\"\n  },\n  {\n    \"type\": \"bridge\",\n    \"text\": \"A later standalone restoration may justify a retry decision.\"\n  },\n  {\n    \"type\": \"observation\",\n    \"text\": \"The inventory is unavailable.\"\n  },\n  {\n    \"type\": \"enthymeme\",\n    \"text\": \"Without the inventory, the required match cannot be verified.\"\n  },\n  {\n    \"type\": \"conclusion\",\n    \"text\": \"Therefore current readiness remains unestablished.\"\n  }\n]"
+    },
+    {
+      "input": "You are placing the nodes of a worldview ontology. For each node, assign exactly one ontological placement state.\nStates: resolved, partially_resolved, multiple_placement_candidates, dependent_on_unresolved_bridge, contradictory_placement.\nDefinitions: resolved = well-supported and internally consistent; partially_resolved = support is incomplete or left implicit; multiple_placement_candidates = it could reasonably sit in more than one place; dependent_on_unresolved_bridge = it rests on an unestablished connecting step; contradictory_placement = it conflicts with another node it should cohere with.\n\nNodes (a node 'rests_on' its support):\n[\n  {\n    \"id\": \"33ca4fe0\",\n    \"type\": \"observation\",\n    \"text\": \"The inspection log records a successful restoration at 09:00.\",\n    \"rests_on\": \"(root / foundation)\"\n  },\n  {\n    \"id\": \"c4e15212\",\n    \"type\": \"claim\",\n    \"text\": \"A supervisor says the backup also passed yesterday, but did not observe the test.\",\n    \"rests_on\": \"The inspection log records a successful restoration at 09:00\"\n  },\n  {\n    \"id\": \"300271af\",\n    \"type\": \"claim\",\n    \"text\": \"Most staff call it reliable.\",\n    \"rests_on\": \"The inspection log records a successful restoration at 09:00\"\n  },\n  {\n    \"id\": \"f9fa4dcf\",\n    \"type\": \"commitment\",\n    \"text\": \"Only a successful restoration together with a matching inventory can justify readiness.\",\n    \"rests_on\": \"The inspection log records a successful restoration at 09:00\"\n  },\n  {\n    \"id\": \"e410133d\",\n    \"type\": \"bridge\",\n    \"text\": \"A later standalone restoration may justify a retry decision.\",\n    \"rests_on\": \"Only a successful restoration together with a matching inven\"\n  },\n  {\n    \"id\": \"4625750d\",\n    \"type\": \"observation\",\n    \"text\": \"The inventory is unavailable.\",\n    \"rests_on\": \"(root / foundation)\"\n  },\n  {\n    \"id\": \"b4f733c2\",\n    \"type\": \"enthymeme\",\n    \"text\": \"Without the inventory, the required match cannot be verified.\",\n    \"rests_on\": \"The inventory is unavailable.\"\n  },\n  {\n    \"id\": \"adf97534\",\n    \"type\": \"conclusion\",\n    \"text\": \"Therefore current readiness remains unestablished.\",\n    \"rests_on\": \"Without the inventory, the required match cannot be verified\"\n  }\n]\n\nReply with ONLY a JSON object mapping each id to one placement state, e.g. {\"a1b2c3d4\": \"resolved\"}. No prose.",
+      "output": "{\n  \"33ca4fe0\": \"resolved\",\n  \"c4e15212\": \"partially_resolved\",\n  \"300271af\": \"multiple_placement_candidates\",\n  \"f9fa4dcf\": \"partially_resolved\",\n  \"e410133d\": \"dependent_on_unresolved_bridge\",\n  \"4625750d\": \"resolved\",\n  \"b4f733c2\": \"resolved\",\n  \"adf97534\": \"resolved\"\n}"
+    },
+    {
+      "input": "Extract the units of reasoning from the EXCERPT of the framework below. For each unit, give its type and its text.\nTypes (use exactly one per unit): observation, claim, primitive, assumption, commitment, bridge, enthymeme, conclusion.\nGuidance: observation = an observed phenomenon; claim = a plain assertion; primitive = an accepted starting point; assumption = temporary support; commitment = required for the framework to survive; bridge = a mechanism connecting layers; enthymeme = an unstated/implied step; conclusion = a derived endpoint.\n\nEXCERPT of the framework (framework title: Synthetic audit):\nMost staff call the backup reliable. The supervisor reported a pass yesterday without witnessing it. At 09:00 the inspection log shows a successful restore. The inventory is unavailable. A restore later on its own can justify trying again, while readiness requires both a successful restore and an inventory match. Consequently readiness remains unestablished.\n\nReply with ONLY a JSON array of objects like [{\"type\": \"claim\", \"text\": \"...\"}]. No prose.",
+      "output": "[\n  {\"type\": \"claim\", \"text\": \"Most staff call the backup reliable.\"},\n  {\"type\": \"observation\", \"text\": \"The supervisor reported a pass yesterday without witnessing it.\"},\n  {\"type\": \"observation\", \"text\": \"At 09:00 the inspection log shows a successful restore.\"},\n  {\"type\": \"observation\", \"text\": \"The inventory is unavailable.\"},\n  {\"type\": \"bridge\", \"text\": \"A restore later on its own can justify trying again.\"},\n  {\"type\": \"commitment\", \"text\": \"Readiness requires both a successful restore and an inventory match.\"},\n  {\"type\": \"enthymeme\", \"text\": \"The required inventory match remains unverified because the inventory is unavailable.\"},\n  {\"type\": \"conclusion\", \"text\": \"Consequently readiness remains unestablished.\"}\n]"
+    },
+    {
+      "input": "You are placing the nodes of a worldview ontology. For each node, assign exactly one ontological placement state.\nStates: resolved, partially_resolved, multiple_placement_candidates, dependent_on_unresolved_bridge, contradictory_placement.\nDefinitions: resolved = well-supported and internally consistent; partially_resolved = support is incomplete or left implicit; multiple_placement_candidates = it could reasonably sit in more than one place; dependent_on_unresolved_bridge = it rests on an unestablished connecting step; contradictory_placement = it conflicts with another node it should cohere with.\n\nNodes (a node 'rests_on' its support):\n[\n  {\n    \"id\": \"cc407e8b\",\n    \"type\": \"claim\",\n    \"text\": \"Most staff call the backup reliable.\",\n    \"rests_on\": \"(root / foundation)\"\n  },\n  {\n    \"id\": \"4d1bfbcb\",\n    \"type\": \"observation\",\n    \"text\": \"The supervisor reported a pass yesterday without witnessing it.\",\n    \"rests_on\": \"(root / foundation)\"\n  },\n  {\n    \"id\": \"28b3f31d\",\n    \"type\": \"observation\",\n    \"text\": \"At 09:00 the inspection log shows a successful restore.\",\n    \"rests_on\": \"(root / foundation)\"\n  },\n  {\n    \"id\": \"3e85094a\",\n    \"type\": \"observation\",\n    \"text\": \"The inventory is unavailable.\",\n    \"rests_on\": \"(root / foundation)\"\n  },\n  {\n    \"id\": \"6cb5c1f7\",\n    \"type\": \"bridge\",\n    \"text\": \"A restore later on its own can justify trying again.\",\n    \"rests_on\": \"The inventory is unavailable.\"\n  },\n  {\n    \"id\": \"7aaad656\",\n    \"type\": \"commitment\",\n    \"text\": \"Readiness requires both a successful restore and an inventory match.\",\n    \"rests_on\": \"The inventory is unavailable.\"\n  },\n  {\n    \"id\": \"3e08d7ce\",\n    \"type\": \"enthymeme\",\n    \"text\": \"The required inventory match remains unverified because the inventory is unavailable.\",\n    \"rests_on\": \"Readiness requires both a successful restore and an inventor\"\n  },\n  {\n    \"id\": \"dc0c389b\",\n    \"type\": \"conclusion\",\n    \"text\": \"Consequently readiness remains unestablished.\",\n    \"rests_on\": \"The required inventory match remains unverified because the \"\n  }\n]\n\nReply with ONLY a JSON object mapping each id to one placement state, e.g. {\"a1b2c3d4\": \"resolved\"}. No prose.",
+      "output": "{\n  \"cc407e8b\": \"partially_resolved\",\n  \"4d1bfbcb\": \"resolved\",\n  \"28b3f31d\": \"resolved\",\n  \"3e85094a\": \"resolved\",\n  \"6cb5c1f7\": \"dependent_on_unresolved_bridge\",\n  \"7aaad656\": \"partially_resolved\",\n  \"3e08d7ce\": \"resolved\",\n  \"dc0c389b\": \"resolved\"\n}"
+    }
+  ],
+  "cases": {
+    "original": {
+      "framework_id": "ed7f3bec05f7b801",
+      "units": [
+        {
+          "id": "33ca4fe0dc5cdbb1",
+          "type": "observation",
+          "text": "The inspection log records a successful restoration at 09:00.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "c4e1521269ba566d",
+          "type": "claim",
+          "text": "A supervisor says the backup also passed yesterday, but did not observe the test.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "partially_resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "300271af4a17accd",
+          "type": "claim",
+          "text": "Most staff call it reliable.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "multiple_placement_candidates",
+          "placement_source": "llm"
+        },
+        {
+          "id": "f9fa4dcf57e21cf8",
+          "type": "commitment",
+          "text": "Only a successful restoration together with a matching inventory can justify readiness.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "partially_resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "e410133dac266f5a",
+          "type": "bridge",
+          "text": "A later standalone restoration may justify a retry decision.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "dependent_on_unresolved_bridge",
+          "placement_source": "llm"
+        },
+        {
+          "id": "4625750dea4af2ec",
+          "type": "observation",
+          "text": "The inventory is unavailable.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "b4f733c2a33f7034",
+          "type": "enthymeme",
+          "text": "Without the inventory, the required match cannot be verified.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "adf975347c4efd65",
+          "type": "conclusion",
+          "text": "Therefore current readiness remains unestablished.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "resolved",
+          "placement_source": "llm"
+        }
+      ],
+      "stop_reason": "placement_pass_completed"
+    },
+    "reordered": {
+      "framework_id": "213cc75d8f1b1be6",
+      "units": [
+        {
+          "id": "cc407e8b64e6e001",
+          "type": "claim",
+          "text": "Most staff call the backup reliable.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "partially_resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "4d1bfbcb6ff30a70",
+          "type": "observation",
+          "text": "The supervisor reported a pass yesterday without witnessing it.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "28b3f31d1dfcbe17",
+          "type": "observation",
+          "text": "At 09:00 the inspection log shows a successful restore.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "3e85094a716370d2",
+          "type": "observation",
+          "text": "The inventory is unavailable.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "6cb5c1f740d3443f",
+          "type": "bridge",
+          "text": "A restore later on its own can justify trying again.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "dependent_on_unresolved_bridge",
+          "placement_source": "llm"
+        },
+        {
+          "id": "7aaad656a7fa2aed",
+          "type": "commitment",
+          "text": "Readiness requires both a successful restore and an inventory match.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "partially_resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "3e08d7cef1f2c206",
+          "type": "enthymeme",
+          "text": "The required inventory match remains unverified because the inventory is unavailable.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "resolved",
+          "placement_source": "llm"
+        },
+        {
+          "id": "dc0c389b1382355b",
+          "type": "conclusion",
+          "text": "Consequently readiness remains unestablished.",
+          "segment": 0,
+          "depends_on": [],
+          "placement": "resolved",
+          "placement_source": "llm"
+        }
+      ],
+      "stop_reason": "placement_pass_completed"
+    }
+  }
+}

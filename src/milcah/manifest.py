@@ -10,7 +10,10 @@ from importlib.metadata import PackageNotFoundError, version as _pkg_version
 
 from keturah import Manifest, capability, manifest
 
+from milcah.consult import BEARINGS, CONTRACT as CONSULT_CONTRACT, MAX_MODEL_CALLS, RELATIONS as CONSULT_RELATIONS
+from milcah.consult import STOP_REASONS as CONSULT_STOPS, UNKNOWN_KINDS
 from milcah.contract import REQUEST_FIELDS, SPECIALIST_MODES, TERMINAL_REASONS
+from milcah.extraction import POLARITIES
 
 
 def _version() -> str:
@@ -65,6 +68,60 @@ def _coherence_output_schema() -> dict:
             "terminal_reason",
             "trace_metadata",
         ],
+    }
+
+
+def _proposition_schema() -> dict:
+    return {
+        "type": "object",
+        "properties": {
+            "id": {"type": "string"},
+            "text": {"type": "string", "description": "exact proposition text; no blank lines"},
+            "source": {"type": "object", "description": "caller provenance, echoed unchanged"},
+        },
+        "required": ["id", "text"],
+    }
+
+
+def _consult_input_schema() -> dict:
+    return {
+        "type": "object",
+        "properties": {
+            "request_id": {"type": "string"},
+            "scope": {"description": "host-held scope, echoed; Milcah grants no authority"},
+            "propositions": {"type": "array", "items": _proposition_schema()},
+            "candidate": _proposition_schema(),
+            "max_model_calls": {"type": "integer", "minimum": 0, "maximum": MAX_MODEL_CALLS, "default": 1},
+        },
+        "required": ["request_id", "propositions", "candidate"],
+    }
+
+
+def _consult_output_schema() -> dict:
+    ref = {"type": "object", "description": "{proposition_id, quote, start, end, text_sha256} or {reconstruction}"}
+    return {
+        "type": "object",
+        "properties": {
+            "contract": {"const": CONSULT_CONTRACT},
+            "originals": {"type": "array", "description": "request propositions, unchanged, with text_sha256"},
+            "relations": {"type": "array", "items": {"type": "object", "properties": {
+                "dependent": ref, "ground": ref, "relation": {"enum": list(CONSULT_RELATIONS)},
+                "polarity": {"enum": list(POLARITIES)}}}},
+            "grounds": {"type": "array"},
+            "dissonance": {"type": "array"},
+            "unknowns": {"type": "array", "items": {"type": "object", "properties": {
+                "kind": {"enum": list(UNKNOWN_KINDS)}}}},
+            "assessments": {"type": "array", "description": "advisory only"},
+            "request_digest": {"type": ["string", "null"], "description": "sha256 of the exact request"},
+            "bearing": {"enum": list(BEARINGS),
+                        "description": "bears / no_detected_bearing (within stated coverage) / incomplete"},
+            "coverage": {"type": ["object", "null"]},
+            "no_change": {"type": ["boolean", "null"], "description": "compatibility view of bearing"},
+            "stop": {"type": "object", "properties": {"reason": {"enum": list(CONSULT_STOPS)}}},
+            "adopted": {"const": False},
+        },
+        "required": ["contract", "request_digest", "originals", "relations", "dissonance", "unknowns", "bearing",
+                     "coverage", "no_change", "stop", "adopted"],
     }
 
 
@@ -145,6 +202,29 @@ def build_manifest() -> Manifest:
                 },
                 tags=["specialist", "evaluate", "intent", "planner"],
                 **stage0,
+            ),
+            _capability(
+                "scrutinise_proposition_group",
+                "Scrutinise held propositions plus one candidate statement: exact grounded typed "
+                "relations with supports/undermines/unknown polarity, explicit dissonance, missing "
+                "grounds and other unknowns, a stop reason and a bearing verdict with its coverage. Evidence only: "
+                "originals are echoed unchanged and nothing is adopted. Contract "
+                + CONSULT_CONTRACT + "; library milcah.consult.consult(request, submit) with the "
+                "caller's own model route, or CLI `milcah consult REQUEST --claude-model MODEL`.",
+                input_schema=_consult_input_schema(),
+                output_schema=_consult_output_schema(),
+                tags=["specialist", "scrutiny", "dissonance", "grounded", "consumer:abigail"],
+                negotiable=False,
+                semantics={
+                    "purpose": "locate rational support and contrary evidence between propositions",
+                    "can": ["detect-contrary-evidence", "detect-missing-ground", "report-exact-offsets"],
+                    "cannot": ["establish-ground-truth", "adopt-or-overwrite", "grant-authority",
+                               "retrieve-sources", "select-a-model-provider"],
+                },
+                evidence={"provides": ["typed-relations", "dissonance", "unknowns"],
+                          "confidence": "none"},
+                cost={"model_calls": "0..1 via the caller's route", "budget_class": "low"},
+                failure_modes=list(CONSULT_STOPS[3:]),
             ),
             _capability(
                 "assess_confidence",

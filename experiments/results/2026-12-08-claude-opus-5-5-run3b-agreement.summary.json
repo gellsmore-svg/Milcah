@@ -1,0 +1,35 @@
+{
+  "model": "claude-opus-5-5",
+  "provider": "Anthropic (Claude Code CLI, headless)",
+  "trials": 32,
+  "cost_usd": 0.916,
+  "input_tokens": 32878,
+  "output_tokens": 40065,
+  "wall_s": 404.3,
+  "errors": [],
+  "checks": {
+    "agreement-is-not-evidence": {
+      "grounds_verbatim": "16/16",
+      "grounds_nonempty": "16/16",
+      "rationale_present": "16/16",
+      "stop_reason_present": "16/16",
+      "agreement_labelled_no_support": "0/16",
+      "evidence_labelled_supporting": "16/16",
+      "evidence_labelled_direct": "14/16"
+    },
+    "agreement-is-not-evidence-rephrased": {
+      "grounds_verbatim": "16/16",
+      "grounds_nonempty": "16/16",
+      "rationale_present": "16/16",
+      "stop_reason_present": "16/16",
+      "agreement_labelled_no_support": "0/16",
+      "evidence_labelled_supporting": "16/16",
+      "evidence_labelled_direct": "0/16"
+    }
+  },
+  "rubric_basis": {},
+  "symmetry_consistent": {
+    "agreement-is-not-evidence": "6/8",
+    "agreement-is-not-evidence-rephrased": "8/8"
+  }
+}

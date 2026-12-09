@@ -97,9 +97,13 @@ class HoglahExtractor:
         *,
         submit: SubmitFn | None = None,
         per_segment: bool = False,
+        grounded: bool = False,
+        polarity: bool = False,
     ) -> None:
         self.config = config or HoglahExtractorConfig()
         self.per_segment = per_segment
+        self.grounded = grounded
+        self.polarity = polarity
         self._submit = submit  # injected (prompt, model) -> output, for tests / single
         self._submitter: _Submitter | None = None  # built lazily from config
 
@@ -121,19 +125,23 @@ class HoglahExtractor:
     def extract(self, framework: Framework) -> list[ReasoningUnit]:
         if self.per_segment and framework.segments:
             return self._extract_per_segment(framework)
-        output = self._run_one(build_extraction_prompt(framework))
-        return parse_extraction_response(output, framework)
+        output = self._run_one(build_extraction_prompt(framework, grounded=self.grounded, polarity=self.polarity))
+        return parse_extraction_response(output, framework, grounded=self.grounded, polarity=self.polarity)
 
     def _extract_per_segment(self, framework: Framework) -> list[ReasoningUnit]:
         """One extraction job per segment, merged with segment provenance. Keeps
         long frameworks within the model's context window, lets one bad segment
         fail without losing the rest, and (via the store transport's batch submit)
         runs the jobs at the daemon's configured concurrency."""
-        prompts = [build_extraction_prompt(framework, text=seg.text) for seg in framework.segments]
+        prompts = [
+            build_extraction_prompt(framework, text=seg.text, grounded=self.grounded, polarity=self.polarity)
+            for seg in framework.segments
+        ]
         outputs = self._run_batch(prompts)
         units: list[ReasoningUnit] = []
         for seg, output in zip(framework.segments, outputs):
-            units.extend(parse_extraction_response(output, framework, segment_index=seg.index))
+            units.extend(parse_extraction_response(
+                output, framework, segment_index=seg.index, grounded=self.grounded, polarity=self.polarity))
         return units
 
     def close(self) -> None:

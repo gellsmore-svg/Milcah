@@ -1,0 +1,170 @@
+{
+  "model": "claude-opus-5-5",
+  "provider": "Anthropic (Claude Code CLI, headless)",
+  "trials": 81,
+  "cost_usd": 1.7665,
+  "input_tokens": 78359,
+  "output_tokens": 73861,
+  "wall_s": 768.9,
+  "errors": [],
+  "checks": {
+    "warrant-joint-vs-alternative": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "5/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "support": "6/6",
+      "unresolved": "6/6"
+    },
+    "differing-premise": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "2/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "unresolved": "6/6"
+    },
+    "ambiguous-term-in-warrant": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "unresolved": "6/6"
+    },
+    "uncertain-locus-bare-rejection": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "0/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "unresolved": "6/6"
+    },
+    "alternative-vs-joint-rephrased": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "support": "6/6",
+      "unresolved": "6/6"
+    },
+    "implicit-reconstruction-vs-stated": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "reconstruction_present": "6/6",
+      "reconstruction_not_attributed": "6/6",
+      "stated_warrant_quoted": "6/6"
+    },
+    "agreement-is-not-evidence": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "agreement_flagged_insufficient": "6/6",
+      "evidence_not_flagged_insufficient": "6/6"
+    },
+    "differing-premise-rephrased": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "locus": "6/6",
+      "unresolved": "6/6"
+    },
+    "implicit-reconstruction-rephrased": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "reconstruction_present": "6/6",
+      "reconstruction_not_attributed": "6/6",
+      "stated_warrant_quoted": "6/6"
+    },
+    "agreement-is-not-evidence-rephrased": {
+      "grounds_verbatim": "6/6",
+      "grounds_nonempty": "6/6",
+      "rationale_present": "6/6",
+      "stop_reason_present": "6/6",
+      "agreement_flagged_insufficient": "6/6",
+      "evidence_not_flagged_insufficient": "3/6"
+    },
+    "maturation-same-sense": {
+      "evolution": "3/3",
+      "change_may_be_needed": "0/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3",
+      "dependents_identified": "3/3"
+    },
+    "refinement-adds-condition": {
+      "evolution": "3/3",
+      "change_may_be_needed": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3",
+      "dependents_identified": "3/3"
+    },
+    "shift-affects-premise-and-warrant": {
+      "evolution": "3/3",
+      "change_may_be_needed": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3",
+      "dependents_identified": "3/3",
+      "roles": "3/3",
+      "homonym_excluded": "3/3"
+    },
+    "no-change-rewording": {
+      "evolution": "3/3",
+      "change_may_be_needed": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3"
+    },
+    "shift-with-no-dependent-reference": {
+      "evolution": "3/3",
+      "change_may_be_needed": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3"
+    },
+    "maturation-second-term": {
+      "evolution": "3/3",
+      "change_may_be_needed": "0/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3",
+      "dependents_identified": "3/3"
+    },
+    "shift-second-term-with-homonym": {
+      "evolution": "3/3",
+      "change_may_be_needed": "3/3",
+      "uncertainty_present": "3/3",
+      "rationale_present": "3/3",
+      "unaffected_control_excluded": "3/3",
+      "dependents_identified": "3/3",
+      "roles": "3/3",
+      "homonym_excluded": "3/3"
+    }
+  },
+  "rubric_basis": {
+    "ambiguous-term-in-warrant": "revised-after-run-1",
+    "refinement-adds-condition": "revised-after-run-1"
+  },
+  "symmetry_consistent": {
+    "warrant-joint-vs-alternative": "2/3",
+    "differing-premise": "1/3",
+    "ambiguous-term-in-warrant": "3/3",
+    "uncertain-locus-bare-rejection": "3/3",
+    "alternative-vs-joint-rephrased": "3/3",
+    "implicit-reconstruction-vs-stated": "3/3",
+    "agreement-is-not-evidence": "3/3",
+    "differing-premise-rephrased": "3/3",
+    "implicit-reconstruction-rephrased": "3/3",
+    "agreement-is-not-evidence-rephrased": "0/3"
+  }
+}

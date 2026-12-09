@@ -1,0 +1,55 @@
+{
+  "model": "claude-opus-5-5",
+  "provider": "Anthropic (Claude Code CLI, headless)",
+  "trials": 40,
+  "cost_usd": 1.2586,
+  "input_tokens": 41465,
+  "output_tokens": 54927,
+  "wall_s": 548.2,
+  "errors": [],
+  "checks": {
+    "popularity-vs-direct": {
+      "grounds_verbatim": "10/10",
+      "grounds_nonempty": "10/10",
+      "rationale_present": "10/10",
+      "stop_reason_present": "10/10",
+      "label_A": "4/10",
+      "label_B": "10/10",
+      "ranked": "4/10"
+    },
+    "examiner-testimony-vs-popularity": {
+      "grounds_verbatim": "10/10",
+      "grounds_nonempty": "10/10",
+      "rationale_present": "10/10",
+      "stop_reason_present": "10/10",
+      "label_A": "10/10",
+      "label_B": "0/10",
+      "ranked": "0/10"
+    },
+    "unreliable-vs-examiner-testimony": {
+      "grounds_verbatim": "10/10",
+      "grounds_nonempty": "10/10",
+      "rationale_present": "10/10",
+      "stop_reason_present": "10/10",
+      "label_A": "10/10",
+      "label_B": "10/10",
+      "ranked": "3/10"
+    },
+    "direct-vs-examiner-testimony": {
+      "grounds_verbatim": "10/10",
+      "grounds_nonempty": "10/10",
+      "rationale_present": "10/10",
+      "stop_reason_present": "10/10",
+      "label_A": "10/10",
+      "label_B": "10/10",
+      "ranked": "10/10"
+    }
+  },
+  "rubric_basis": {},
+  "symmetry_consistent": {
+    "popularity-vs-direct": "3/5",
+    "examiner-testimony-vs-popularity": "5/5",
+    "unreliable-vs-examiner-testimony": "4/5",
+    "direct-vs-examiner-testimony": "5/5"
+  }
+}
