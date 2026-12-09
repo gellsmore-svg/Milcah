@@ -138,6 +138,8 @@ Five existing requirements gained evidence references, and OQ-001's context reco
 
 `get_intent_coverage` shows all four intents traceable, with no local open-question blockers. OQ-001 blocks collective integration only. OQ-005 blocks `testimony-evidence-policy`, not a requirement, because no requirement yet encodes that policy. `product_ready` is false only because the chain records are uncommitted. Nothing is approved, committed or adopted.
 
+**Follow-up after the conflict run.** `design-work/product-iomr/iomr-amendment-conflict-2026-12-09.py` replaced the stale gap on `requirement-typed-rational-relations` and cited the conflict evidence. It used the same service and pin and was rehearsed first. The proposal revision moved from `f86851ed…` to `11ae481c66baa45fddd11e5687c044d6d8308e38be6043ba8f26210cfc0228e7` (92 changes). It validates with 0 findings, the candidate is `6e85437c97246d04030a5dea128e9ae1d22e1f36c5fb656959e9a3339e9ab3dd`, and there are 0 destructive changes. It is still `proposed`, and nothing is approved.
+
 ## Reproduce
 
 ```sh

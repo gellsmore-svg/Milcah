@@ -50,6 +50,14 @@
       }
     },
     {
+      "op": "declare_source",
+      "source": {
+        "alias": "polarity-evidence-2026-12-09-r2",
+        "path": "design-work/product-iomr/rational-polarity-evidence-2026-12-09.md",
+        "ref": "cd883ffdde2748361ee54846523580b7cd954d51"
+      }
+    },
+    {
       "op": "add_record",
       "record": {
         "id": "intent-recursive-scrutiny",
@@ -762,10 +770,11 @@
             "owner-direction-m1-m2-2026-12-09:BUILD-NEXT.md#P1 (parallel, cognitive quality critical) — rational coherence, M2.2",
             "owner-direction-m1-m2-2026-12-09:BUILD-NEXT.md#P1 — grounded rational relationships",
             "grounded-links-evidence-2026-12-09:design-work/product-iomr/grounded-links-evidence-2026-12-09.md#Results (24 trials each)",
-            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Holdout: new extractor vs M1 baseline, same model"
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Holdout: new extractor vs M1 baseline, same model",
+            "polarity-evidence-2026-12-09-r2:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Direct conflict link (`562e4a0`)"
           ],
           "acceptance": "On a precommitted raw-text holdout scored against the same model's baseline, report found, missed and false anchored links, unanchored links, role and polarity accuracy, missing grounds and support wrongly drawn from absent or contrary evidence.",
-          "gaps": "Polarity is opt-in on the grounded path. Opposed conclusions are not yet linked directly (0/3 in the two-speaker case); per-segment extraction cannot link across segments; placement is not exercised."
+          "gaps": "Polarity and conflict links are opt-in on the grounded path. A statement of absence is sometimes also linked as undermining evidence (2/3 trials with conflict guidance); per-segment extraction cannot link across segments; placement is not exercised."
         }
       }
     },
