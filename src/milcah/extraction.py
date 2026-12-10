@@ -264,7 +264,11 @@ _POLARITY_GUIDANCE = (
     "Keep the author's proposition separate from your assessment. text states the proposition as "
     "the author (or the person the author reports) asserts it, even if it is unsupported or wrong; "
     "never add your judgement to text. Put any judgement of its support in assessment (a short "
-    "string, or null). attribution is \"author\" (the author asserts it), \"reported\" (the author "
+    "string, or null). Optionally qualify that judgement: applicability is \"applies\", \"limited\", "
+    "\"does_not_apply\" or \"unknown\" (whether the cited grounds apply to this claim's situation), "
+    "sufficiency is \"sufficient\", \"insufficient\" or \"unknown\" (whether they are enough), and scope is a "
+    "short phrase saying where your judgement holds. Use unknown when you did not assess it. "
+    "attribution is \"author\" (the author asserts it), \"reported\" (the author "
     "reports someone else asserting it) or \"reconstruction\" (implicit; your wording).\n"
     "Before replying, check every quotation (source_quote and every ground or missing-ground "
     "quote): if it occurs more than once in the text you MUST disambiguate it, either as "
@@ -572,6 +576,10 @@ def _grounded_metadata(item: dict, source: str, *, polarity: bool = False) -> di
     return metadata
 
 
+APPLICABILITY = ("applies", "limited", "does_not_apply", "unknown")
+SUFFICIENCY = ("sufficient", "insufficient", "unknown")
+
+
 def _polarity_fields(metadata: dict, item: dict, source: str) -> dict:
     """Missing grounds, assessment and attribution: kept apart from the unit text
     so the author's proposition is never rewritten with a judgement."""
@@ -580,4 +588,13 @@ def _polarity_fields(metadata: dict, item: dict, source: str) -> dict:
     metadata["assessment"] = assessment.strip() if isinstance(assessment, str) and assessment.strip() else None
     attribution = item.get("attribution")
     metadata["attribution"] = attribution if attribution in ATTRIBUTIONS else "unspecified"
+    # Advisory qualifiers (Opus #24 W3): exact allowed values only; anything else stays unknown.
+    applicability = item.get("applicability")
+    sufficiency = item.get("sufficiency")
+    scope = item.get("scope")
+    metadata["qualifiers"] = {
+        "applicability": applicability if applicability in APPLICABILITY else "unknown",
+        "sufficiency": sufficiency if sufficiency in SUFFICIENCY else "unknown",
+        "scope": scope.strip()[:200] if isinstance(scope, str) and scope.strip() else None,
+    }
     return metadata

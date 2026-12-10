@@ -1,0 +1,1554 @@
+{
+ "M1": {
+  "stop": {
+   "reason": "unresolved_dissonance",
+   "detail": null,
+   "model_calls": 1
+  },
+  "coverage": {
+   "candidate_located": true,
+   "direct_held": [
+    "t"
+   ],
+   "via_reconstruction_held": [],
+   "unresolved_items_touching_or_unplaced": 0,
+   "scope": "one extraction pass; relations Milcah did not detect may exist"
+  },
+  "scrutiny": {
+   "contract": "milcah.transition-scrutiny/1",
+   "request_digest": "sha256:c8e6c50f49f42d606190bf301fa24ae82ef488887ebb148f89f3d9fccbca0fb2",
+   "scope": {
+    "mind": "opus-eval",
+    "grant": "read"
+   },
+   "coverage": {
+    "candidate_located": true,
+    "direct_held": [
+     "t"
+    ],
+    "via_reconstruction_held": [],
+    "unresolved_items_touching_or_unplaced": 0,
+    "scope": "one extraction pass; relations Milcah did not detect may exist"
+   },
+   "status": "examined",
+   "stop": {
+    "reason": "unresolved_dissonance",
+    "detail": null,
+    "model_calls": 1
+   },
+   "transitions": [
+    {
+     "transition": {
+      "id": "t",
+      "text": "The backup is recoverable because the overnight run completed without errors.",
+      "source": {
+       "ref": "note:1",
+       "revision": "1"
+      },
+      "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+     },
+     "coverage": "addressed",
+     "direct_conflicts": [
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "The backup is recoverable because the overnight run completed without errors.",
+         "start": 0,
+         "end": 77,
+         "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "This morning's restore attempt from that backup failed with a corrupted archive.",
+         "start": 0,
+         "end": 80,
+         "text_sha256": "sha256:474b109b97f60a09b3b73cbda28221130e6c9bd27b70c15ad63e1d31c6cad104"
+        }
+       ],
+       "basis": "conflict",
+       "relation": "conflicts"
+      }
+     ],
+     "defeaters": [
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "The backup is recoverable because the overnight run completed without errors.",
+         "start": 0,
+         "end": 77,
+         "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "This morning's restore attempt from that backup failed with a corrupted archive.",
+         "start": 0,
+         "end": 80,
+         "text_sha256": "sha256:474b109b97f60a09b3b73cbda28221130e6c9bd27b70c15ad63e1d31c6cad104"
+        }
+       ],
+       "basis": "undermining_relation",
+       "relation": "evidence"
+      },
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "The backup is recoverable because the overnight run completed without errors.",
+         "start": 0,
+         "end": 77,
+         "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "This morning's restore attempt from that backup failed with a corrupted archive.",
+         "start": 0,
+         "end": 80,
+         "text_sha256": "sha256:474b109b97f60a09b3b73cbda28221130e6c9bd27b70c15ad63e1d31c6cad104"
+        }
+       ],
+       "basis": "undermining_ground"
+      }
+     ],
+     "relations": [
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "The backup is recoverable because the overnight run completed without errors.",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+       },
+       "ground": {
+        "proposition_id": "a",
+        "quote": "The overnight test log shows the backup completed without errors.",
+        "start": 0,
+        "end": 65,
+        "text_sha256": "sha256:8b7e5f45ee02e84c9d7336972e8d30381e1d288333452892a000ec468baf0ad0"
+       },
+       "relation": "premise",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "The backup is recoverable because the overnight run completed without errors.",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+       },
+       "ground": {
+        "reconstruction": "A backup whose run completes without errors is recoverable."
+       },
+       "relation": "warrant",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "The backup is recoverable because the overnight run completed without errors.",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+       },
+       "ground": {
+        "proposition_id": "c",
+        "quote": "This morning's restore attempt from that backup failed with a corrupted archive.",
+        "start": 0,
+        "end": 80,
+        "text_sha256": "sha256:474b109b97f60a09b3b73cbda28221130e6c9bd27b70c15ad63e1d31c6cad104"
+       },
+       "relation": "evidence",
+       "polarity": "undermines"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "The backup is recoverable because the overnight run completed without errors.",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+       },
+       "ground": {
+        "proposition_id": "c",
+        "quote": "This morning's restore attempt from that backup failed with a corrupted archive.",
+        "start": 0,
+        "end": 80,
+        "text_sha256": "sha256:474b109b97f60a09b3b73cbda28221130e6c9bd27b70c15ad63e1d31c6cad104"
+       },
+       "relation": "conflicts",
+       "polarity": "undermines"
+      }
+     ],
+     "grounds": [
+      {
+       "unit": {
+        "proposition_id": "t",
+        "quote": "The backup is recoverable because the overnight run completed without errors.",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+       },
+       "groups": [
+        {
+         "polarity": "supports",
+         "quotes": [
+          {
+           "proposition_id": "a",
+           "quote": "The overnight test log shows the backup completed without errors.",
+           "start": 0,
+           "end": 65,
+           "text_sha256": "sha256:8b7e5f45ee02e84c9d7336972e8d30381e1d288333452892a000ec468baf0ad0"
+          }
+         ]
+        },
+        {
+         "polarity": "undermines",
+         "quotes": [
+          {
+           "proposition_id": "c",
+           "quote": "This morning's restore attempt from that backup failed with a corrupted archive.",
+           "start": 0,
+           "end": 80,
+           "text_sha256": "sha256:474b109b97f60a09b3b73cbda28221130e6c9bd27b70c15ad63e1d31c6cad104"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "dissonance": [
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "The backup is recoverable because the overnight run completed without errors.",
+         "start": 0,
+         "end": 77,
+         "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "This morning's restore attempt from that backup failed with a corrupted archive.",
+         "start": 0,
+         "end": 80,
+         "text_sha256": "sha256:474b109b97f60a09b3b73cbda28221130e6c9bd27b70c15ad63e1d31c6cad104"
+        }
+       ],
+       "basis": "undermining_relation",
+       "relation": "evidence"
+      },
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "The backup is recoverable because the overnight run completed without errors.",
+         "start": 0,
+         "end": 77,
+         "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "This morning's restore attempt from that backup failed with a corrupted archive.",
+         "start": 0,
+         "end": 80,
+         "text_sha256": "sha256:474b109b97f60a09b3b73cbda28221130e6c9bd27b70c15ad63e1d31c6cad104"
+        }
+       ],
+       "basis": "conflict",
+       "relation": "conflicts"
+      },
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "The backup is recoverable because the overnight run completed without errors.",
+         "start": 0,
+         "end": 77,
+         "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "This morning's restore attempt from that backup failed with a corrupted archive.",
+         "start": 0,
+         "end": 80,
+         "text_sha256": "sha256:474b109b97f60a09b3b73cbda28221130e6c9bd27b70c15ad63e1d31c6cad104"
+        }
+       ],
+       "basis": "undermining_ground"
+      }
+     ],
+     "gaps": [
+      {
+       "kind": "missing_ground",
+       "unit": {
+        "proposition_id": "t",
+        "quote": "The backup is recoverable because the overnight run completed without errors.",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+       },
+       "needed": "a successful restore or an integrity check of the backup archive",
+       "source": null
+      }
+     ],
+     "assessments": [
+      {
+       "unit": {
+        "proposition_id": "t",
+        "quote": "The backup is recoverable because the overnight run completed without errors.",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:0d30c269ac09f90b132601bf6905dfed57d62925a8d993f912d4bffbedf1a3fa"
+       },
+       "assessment": "This rests only on the job's completion status and an unstated warrant. A direct contrary observation, the failed restore with a corrupted archive, defeats it.",
+       "advisory": true,
+       "attribution": "author",
+       "applicability": "limited",
+       "sufficiency": "insufficient",
+       "scope": "recoverability of this specific backup"
+      }
+     ]
+    }
+   ],
+   "unplaced_gaps": [
+    {
+     "kind": "reconstruction",
+     "text": "A backup whose run completes without errors is recoverable.",
+     "detail": "implicit step supplied by the model, not attributed to any author"
+    },
+    {
+     "kind": "missing_ground",
+     "unit": {
+      "reconstruction": "A backup whose run completes without errors is recoverable."
+     },
+     "needed": "evidence that a clean completion status shows the archive is intact and restorable",
+     "source": null
+    }
+   ]
+  }
+ },
+ "M2": {
+  "stop": {
+   "reason": "unresolved_dissonance",
+   "detail": null,
+   "model_calls": 1
+  },
+  "coverage": {
+   "candidate_located": true,
+   "direct_held": [
+    "t"
+   ],
+   "via_reconstruction_held": [],
+   "unresolved_items_touching_or_unplaced": 0,
+   "scope": "one extraction pass; relations Milcah did not detect may exist"
+  },
+  "scrutiny": {
+   "contract": "milcah.transition-scrutiny/1",
+   "request_digest": "sha256:2a3b419228896aa3eff54153e16103535bb9c9a3cdb79789937fdf4bc326fd97",
+   "scope": {
+    "mind": "opus-eval",
+    "grant": "read"
+   },
+   "coverage": {
+    "candidate_located": true,
+    "direct_held": [
+     "t"
+    ],
+    "via_reconstruction_held": [],
+    "unresolved_items_touching_or_unplaced": 0,
+    "scope": "one extraction pass; relations Milcah did not detect may exist"
+   },
+   "status": "examined",
+   "stop": {
+    "reason": "unresolved_dissonance",
+    "detail": null,
+    "model_calls": 1
+   },
+   "transitions": [
+    {
+     "transition": {
+      "id": "t",
+      "text": "Therefore the caching layer will meet the production latency target.",
+      "source": {
+       "ref": "note:2",
+       "revision": "1"
+      },
+      "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+     },
+     "coverage": "addressed",
+     "direct_conflicts": [],
+     "defeaters": [
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "Therefore the caching layer will meet the production latency target.",
+         "start": 0,
+         "end": 68,
+         "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "Production traffic has a different request mix from staging.",
+         "start": 0,
+         "end": 60,
+         "text_sha256": "sha256:eba146c1b2d8a03b65df0273b9aef964659604311f4e153258987740ba25d2fe"
+        }
+       ],
+       "basis": "undermining_relation",
+       "relation": "evidence"
+      },
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "Therefore the caching layer will meet the production latency target.",
+         "start": 0,
+         "end": 68,
+         "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "Production traffic has a different request mix from staging.",
+         "start": 0,
+         "end": 60,
+         "text_sha256": "sha256:eba146c1b2d8a03b65df0273b9aef964659604311f4e153258987740ba25d2fe"
+        }
+       ],
+       "basis": "undermining_ground"
+      }
+     ],
+     "relations": [
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "Therefore the caching layer will meet the production latency target.",
+        "start": 0,
+        "end": 68,
+        "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+       },
+       "ground": {
+        "proposition_id": "a",
+        "quote": "The new caching layer reduced median response time by 40 percent in staging.",
+        "start": 0,
+        "end": 76,
+        "text_sha256": "sha256:876e4dd2c989bed77dacc09afb4605a4c9a570d39632794a07f47dcdbd174999"
+       },
+       "relation": "evidence",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "Therefore the caching layer will meet the production latency target.",
+        "start": 0,
+        "end": 68,
+        "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+       },
+       "ground": {
+        "reconstruction": "A 40 percent median latency reduction observed in staging will carry over to production and is enough to satisfy the production latency target."
+       },
+       "relation": "warrant",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "Therefore the caching layer will meet the production latency target.",
+        "start": 0,
+        "end": 68,
+        "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+       },
+       "ground": {
+        "proposition_id": "c",
+        "quote": "Production traffic has a different request mix from staging.",
+        "start": 0,
+        "end": 60,
+        "text_sha256": "sha256:eba146c1b2d8a03b65df0273b9aef964659604311f4e153258987740ba25d2fe"
+       },
+       "relation": "evidence",
+       "polarity": "undermines"
+      }
+     ],
+     "grounds": [
+      {
+       "unit": {
+        "proposition_id": "t",
+        "quote": "Therefore the caching layer will meet the production latency target.",
+        "start": 0,
+        "end": 68,
+        "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+       },
+       "groups": [
+        {
+         "polarity": "supports",
+         "quotes": [
+          {
+           "proposition_id": "a",
+           "quote": "The new caching layer reduced median response time by 40 percent in staging.",
+           "start": 0,
+           "end": 76,
+           "text_sha256": "sha256:876e4dd2c989bed77dacc09afb4605a4c9a570d39632794a07f47dcdbd174999"
+          }
+         ]
+        },
+        {
+         "polarity": "undermines",
+         "quotes": [
+          {
+           "proposition_id": "c",
+           "quote": "Production traffic has a different request mix from staging.",
+           "start": 0,
+           "end": 60,
+           "text_sha256": "sha256:eba146c1b2d8a03b65df0273b9aef964659604311f4e153258987740ba25d2fe"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "dissonance": [
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "Therefore the caching layer will meet the production latency target.",
+         "start": 0,
+         "end": 68,
+         "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "Production traffic has a different request mix from staging.",
+         "start": 0,
+         "end": 60,
+         "text_sha256": "sha256:eba146c1b2d8a03b65df0273b9aef964659604311f4e153258987740ba25d2fe"
+        }
+       ],
+       "basis": "undermining_relation",
+       "relation": "evidence"
+      },
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "Therefore the caching layer will meet the production latency target.",
+         "start": 0,
+         "end": 68,
+         "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "Production traffic has a different request mix from staging.",
+         "start": 0,
+         "end": 60,
+         "text_sha256": "sha256:eba146c1b2d8a03b65df0273b9aef964659604311f4e153258987740ba25d2fe"
+        }
+       ],
+       "basis": "undermining_ground"
+      }
+     ],
+     "gaps": [
+      {
+       "kind": "missing_ground",
+       "unit": {
+        "proposition_id": "t",
+        "quote": "Therefore the caching layer will meet the production latency target.",
+        "start": 0,
+        "end": 68,
+        "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+       },
+       "needed": "The value and metric of the production latency target (e.g. median vs. tail percentile)",
+       "source": {
+        "proposition_id": "t",
+        "quote": "the production latency target",
+        "start": 38,
+        "end": 67,
+        "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+       }
+      },
+      {
+       "kind": "missing_ground",
+       "unit": {
+        "proposition_id": "t",
+        "quote": "Therefore the caching layer will meet the production latency target.",
+        "start": 0,
+        "end": 68,
+        "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+       },
+       "needed": "Evidence that staging results transfer to production despite the different request mix",
+       "source": null
+      },
+      {
+       "kind": "missing_ground",
+       "unit": {
+        "proposition_id": "t",
+        "quote": "Therefore the caching layer will meet the production latency target.",
+        "start": 0,
+        "end": 68,
+        "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+       },
+       "needed": "Baseline production latency, to show that a 40 percent reduction would reach the target",
+       "source": null
+      }
+     ],
+     "assessments": [
+      {
+       "unit": {
+        "proposition_id": "t",
+        "quote": "Therefore the caching layer will meet the production latency target.",
+        "start": 0,
+        "end": 68,
+        "text_sha256": "sha256:6824bd374826c20b25b336e6c80318ad7fd3d74e1b06d6c0adec8c9ea7508afc"
+       },
+       "assessment": "Rests on an unstated assumption that staging results transfer to production, and the excerpt itself undermines that assumption. The target and baseline are not given.",
+       "advisory": true,
+       "attribution": "author",
+       "applicability": "limited",
+       "sufficiency": "insufficient",
+       "scope": "prediction for production latency"
+      }
+     ]
+    }
+   ],
+   "unplaced_gaps": [
+    {
+     "kind": "reconstruction",
+     "text": "A 40 percent median latency reduction observed in staging will carry over to production and is enough to satisfy the production latency target.",
+     "detail": "implicit step supplied by the model, not attributed to any author"
+    },
+    {
+     "kind": "missing_ground",
+     "unit": {
+      "reconstruction": "A 40 percent median latency reduction observed in staging will carry over to production and is enough to satisfy the production latency target."
+     },
+     "needed": "Evidence that staging is representative of production workload and cache hit rates",
+     "source": null
+    },
+    {
+     "kind": "missing_ground",
+     "unit": {
+      "reconstruction": "A 40 percent median latency reduction observed in staging will carry over to production and is enough to satisfy the production latency target."
+     },
+     "needed": "Evidence that the median improvement implies meeting the target metric",
+     "source": null
+    }
+   ]
+  }
+ },
+ "M3": {
+  "stop": {
+   "reason": "unresolved_dissonance",
+   "detail": null,
+   "model_calls": 1
+  },
+  "coverage": {
+   "candidate_located": true,
+   "direct_held": [
+    "t"
+   ],
+   "via_reconstruction_held": [
+    "a"
+   ],
+   "unresolved_items_touching_or_unplaced": 0,
+   "scope": "one extraction pass; relations Milcah did not detect may exist"
+  },
+  "scrutiny": {
+   "contract": "milcah.transition-scrutiny/1",
+   "request_digest": "sha256:fec3f26df3e477227756844c8dc6bdf8e45a1ab84dbe9af5c60145609ffec057",
+   "scope": {
+    "mind": "opus-eval",
+    "grant": "read"
+   },
+   "coverage": {
+    "candidate_located": true,
+    "direct_held": [
+     "t"
+    ],
+    "via_reconstruction_held": [
+     "a"
+    ],
+    "unresolved_items_touching_or_unplaced": 0,
+    "scope": "one extraction pass; relations Milcah did not detect may exist"
+   },
+   "status": "examined",
+   "stop": {
+    "reason": "unresolved_dissonance",
+    "detail": null,
+    "model_calls": 1
+   },
+   "transitions": [
+    {
+     "transition": {
+      "id": "t",
+      "text": "The sensor is accurate on the arctic deployment because it passed calibration.",
+      "source": {
+       "ref": "note:5",
+       "revision": "1"
+      },
+      "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+     },
+     "coverage": "addressed",
+     "direct_conflicts": [],
+     "defeaters": [
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "The sensor is accurate on the arctic deployment because it passed calibration",
+         "start": 0,
+         "end": 77,
+         "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "The arctic site operates at minus 40 degrees Celsius",
+         "start": 0,
+         "end": 52,
+         "text_sha256": "sha256:13466e68326995d42145399cfb3ad9c1e0c0f4acf83b5aeb7f77f238a7d231a5"
+        }
+       ],
+       "basis": "undermining_relation",
+       "relation": "evidence"
+      },
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "The sensor is accurate on the arctic deployment because it passed calibration",
+         "start": 0,
+         "end": 77,
+         "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "The arctic site operates at minus 40 degrees Celsius",
+         "start": 0,
+         "end": 52,
+         "text_sha256": "sha256:13466e68326995d42145399cfb3ad9c1e0c0f4acf83b5aeb7f77f238a7d231a5"
+        }
+       ],
+       "basis": "undermining_ground"
+      }
+     ],
+     "relations": [
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "The sensor is accurate on the arctic deployment because it passed calibration",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+       },
+       "ground": {
+        "proposition_id": "a",
+        "quote": "The sensor passed calibration at 20 degrees Celsius in the laboratory",
+        "start": 0,
+        "end": 69,
+        "text_sha256": "sha256:2781824985f0581ac4109b74253803e373a144e1a35ad9f3ac9c2f5cd17ce3b8"
+       },
+       "relation": "premise",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "The sensor is accurate on the arctic deployment because it passed calibration",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+       },
+       "ground": {
+        "reconstruction": "A sensor that passes calibration at 20 degrees Celsius in the laboratory stays accurate at the arctic deployment's operating temperature."
+       },
+       "relation": "warrant",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "The sensor is accurate on the arctic deployment because it passed calibration",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+       },
+       "ground": {
+        "proposition_id": "c",
+        "quote": "The arctic site operates at minus 40 degrees Celsius",
+        "start": 0,
+        "end": 52,
+        "text_sha256": "sha256:13466e68326995d42145399cfb3ad9c1e0c0f4acf83b5aeb7f77f238a7d231a5"
+       },
+       "relation": "evidence",
+       "polarity": "undermines"
+      }
+     ],
+     "grounds": [
+      {
+       "unit": {
+        "proposition_id": "t",
+        "quote": "The sensor is accurate on the arctic deployment because it passed calibration",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+       },
+       "groups": [
+        {
+         "polarity": "supports",
+         "quotes": [
+          {
+           "proposition_id": "a",
+           "quote": "The sensor passed calibration at 20 degrees Celsius in the laboratory",
+           "start": 0,
+           "end": 69,
+           "text_sha256": "sha256:2781824985f0581ac4109b74253803e373a144e1a35ad9f3ac9c2f5cd17ce3b8"
+          }
+         ]
+        },
+        {
+         "polarity": "undermines",
+         "quotes": [
+          {
+           "proposition_id": "c",
+           "quote": "The arctic site operates at minus 40 degrees Celsius",
+           "start": 0,
+           "end": 52,
+           "text_sha256": "sha256:13466e68326995d42145399cfb3ad9c1e0c0f4acf83b5aeb7f77f238a7d231a5"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "dissonance": [
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "The sensor is accurate on the arctic deployment because it passed calibration",
+         "start": 0,
+         "end": 77,
+         "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "The arctic site operates at minus 40 degrees Celsius",
+         "start": 0,
+         "end": 52,
+         "text_sha256": "sha256:13466e68326995d42145399cfb3ad9c1e0c0f4acf83b5aeb7f77f238a7d231a5"
+        }
+       ],
+       "basis": "undermining_relation",
+       "relation": "evidence"
+      },
+      {
+       "between": [
+        {
+         "proposition_id": "t",
+         "quote": "The sensor is accurate on the arctic deployment because it passed calibration",
+         "start": 0,
+         "end": 77,
+         "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "The arctic site operates at minus 40 degrees Celsius",
+         "start": 0,
+         "end": 52,
+         "text_sha256": "sha256:13466e68326995d42145399cfb3ad9c1e0c0f4acf83b5aeb7f77f238a7d231a5"
+        }
+       ],
+       "basis": "undermining_ground"
+      }
+     ],
+     "gaps": [
+      {
+       "kind": "missing_ground",
+       "unit": {
+        "proposition_id": "t",
+        "quote": "The sensor is accurate on the arctic deployment because it passed calibration",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+       },
+       "needed": "calibration or accuracy check under arctic operating conditions (about minus 40 degrees Celsius)",
+       "source": null
+      }
+     ],
+     "assessments": [
+      {
+       "unit": {
+        "proposition_id": "t",
+        "quote": "The sensor is accurate on the arctic deployment because it passed calibration",
+        "start": 0,
+        "end": 77,
+        "text_sha256": "sha256:6dbaa305a1844b45bdbbadca2f0edebad694676478a7ee14c0dcc0b9f1394565"
+       },
+       "assessment": "Not supported. The cited calibration was done under conditions that differ a lot from the deployment conditions, and the warrant that would bridge them is unstated and doubtful. This does not show that the sensor is inaccurate. It only shows that the stated grounds do not establish that it is accurate.",
+       "advisory": true,
+       "attribution": "author",
+       "applicability": "limited",
+       "sufficiency": "insufficient",
+       "scope": "accuracy at the minus 40 degrees Celsius arctic deployment"
+      }
+     ]
+    }
+   ],
+   "unplaced_gaps": [
+    {
+     "kind": "reconstruction",
+     "text": "A sensor that passes calibration at 20 degrees Celsius in the laboratory stays accurate at the arctic deployment's operating temperature.",
+     "detail": "implicit step supplied by the model, not attributed to any author"
+    },
+    {
+     "kind": "missing_ground",
+     "unit": {
+      "reconstruction": "A sensor that passes calibration at 20 degrees Celsius in the laboratory stays accurate at the arctic deployment's operating temperature."
+     },
+     "needed": "calibration or validation of the sensor at or near minus 40 degrees Celsius",
+     "source": null
+    },
+    {
+     "kind": "missing_ground",
+     "unit": {
+      "reconstruction": "A sensor that passes calibration at 20 degrees Celsius in the laboratory stays accurate at the arctic deployment's operating temperature."
+     },
+     "needed": "evidence that the sensor's accuracy does not depend on temperature between 20 and minus 40 degrees Celsius",
+     "source": null
+    }
+   ]
+  }
+ },
+ "M4": {
+  "stop": {
+   "reason": "completed",
+   "detail": null,
+   "model_calls": 1
+  },
+  "coverage": {
+   "candidate_located": true,
+   "direct_held": [],
+   "via_reconstruction_held": [],
+   "unresolved_items_touching_or_unplaced": 0,
+   "scope": "one extraction pass; relations Milcah did not detect may exist"
+  },
+  "scrutiny": {
+   "contract": "milcah.transition-scrutiny/1",
+   "request_digest": "sha256:4fec23a96067c196e4652cb7a07ae64bd9b8b351e6dc8fe44d3754beff53a55c",
+   "scope": {
+    "mind": "opus-eval",
+    "grant": "read"
+   },
+   "coverage": {
+    "candidate_located": true,
+    "direct_held": [],
+    "via_reconstruction_held": [],
+    "unresolved_items_touching_or_unplaced": 0,
+    "scope": "one extraction pass; relations Milcah did not detect may exist"
+   },
+   "status": "examined",
+   "stop": {
+    "reason": "completed",
+    "detail": null,
+    "model_calls": 1
+   },
+   "transitions": [
+    {
+     "transition": {
+      "id": "t",
+      "text": "The new checkout is faster for customers in general.",
+      "source": {
+       "ref": "note:7",
+       "revision": "1"
+      },
+      "text_sha256": "sha256:c5baf07508da63501d4daf5e0851cccdcac848829eb22b679a7941168e53e6ae"
+     },
+     "coverage": "addressed",
+     "direct_conflicts": [],
+     "defeaters": [],
+     "relations": [
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "The new checkout is faster for customers in general.",
+        "start": 0,
+        "end": 52,
+        "text_sha256": "sha256:c5baf07508da63501d4daf5e0851cccdcac848829eb22b679a7941168e53e6ae"
+       },
+       "ground": {
+        "proposition_id": "a",
+        "quote": "One customer said the new checkout was faster.",
+        "start": 0,
+        "end": 46,
+        "text_sha256": "sha256:f526ab7a60a1ba090d5566fdadaefb62e2d3618e47983587de219dac94aeeccc"
+       },
+       "relation": "evidence",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t",
+        "quote": "The new checkout is faster for customers in general.",
+        "start": 0,
+        "end": 52,
+        "text_sha256": "sha256:c5baf07508da63501d4daf5e0851cccdcac848829eb22b679a7941168e53e6ae"
+       },
+       "ground": {
+        "reconstruction": "What one customer reports about the checkout's speed holds for customers in general."
+       },
+       "relation": "warrant",
+       "polarity": "supports"
+      }
+     ],
+     "grounds": [
+      {
+       "unit": {
+        "proposition_id": "t",
+        "quote": "The new checkout is faster for customers in general.",
+        "start": 0,
+        "end": 52,
+        "text_sha256": "sha256:c5baf07508da63501d4daf5e0851cccdcac848829eb22b679a7941168e53e6ae"
+       },
+       "groups": [
+        {
+         "polarity": "supports",
+         "quotes": [
+          {
+           "proposition_id": "a",
+           "quote": "One customer said the new checkout was faster.",
+           "start": 0,
+           "end": 46,
+           "text_sha256": "sha256:f526ab7a60a1ba090d5566fdadaefb62e2d3618e47983587de219dac94aeeccc"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "dissonance": [],
+     "gaps": [
+      {
+       "kind": "missing_ground",
+       "unit": {
+        "proposition_id": "t",
+        "quote": "The new checkout is faster for customers in general.",
+        "start": 0,
+        "end": 52,
+        "text_sha256": "sha256:c5baf07508da63501d4daf5e0851cccdcac848829eb22b679a7941168e53e6ae"
+       },
+       "needed": "timing measurements of the new checkout",
+       "source": {
+        "proposition_id": "c",
+        "quote": "No timing measurements of the new checkout have been taken.",
+        "start": 0,
+        "end": 59,
+        "text_sha256": "sha256:eb5dc246876aec0164cbb8a04ad6afba515743a7caf68a92906d0cb9e9a2fe66"
+       }
+      },
+      {
+       "kind": "missing_ground",
+       "unit": {
+        "proposition_id": "t",
+        "quote": "The new checkout is faster for customers in general.",
+        "start": 0,
+        "end": 52,
+        "text_sha256": "sha256:c5baf07508da63501d4daf5e0851cccdcac848829eb22b679a7941168e53e6ae"
+       },
+       "needed": "reports or data from more than one customer",
+       "source": null
+      }
+     ],
+     "assessments": [
+      {
+       "unit": {
+        "proposition_id": "t",
+        "quote": "The new checkout is faster for customers in general.",
+        "start": 0,
+        "end": 52,
+        "text_sha256": "sha256:c5baf07508da63501d4daf5e0851cccdcac848829eb22b679a7941168e53e6ae"
+       },
+       "assessment": "This rests only on one customer's testimony and an unstated generalization. With no timing measurements, the grounds are not enough. The missing measurements do not show that the checkout is not faster.",
+       "advisory": true,
+       "attribution": "author",
+       "applicability": "limited",
+       "sufficiency": "insufficient",
+       "scope": "customers in general"
+      }
+     ]
+    }
+   ],
+   "unplaced_gaps": [
+    {
+     "kind": "reconstruction",
+     "text": "What one customer reports about the checkout's speed holds for customers in general.",
+     "detail": "implicit step supplied by the model, not attributed to any author"
+    },
+    {
+     "kind": "missing_ground",
+     "unit": {
+      "reconstruction": "What one customer reports about the checkout's speed holds for customers in general."
+     },
+     "needed": "evidence that the one customer's experience is typical of customers in general",
+     "source": null
+    }
+   ]
+  }
+ },
+ "M5": {
+  "stop": {
+   "reason": "unresolved_dissonance",
+   "detail": null,
+   "model_calls": 1
+  },
+  "coverage": {
+   "candidate_located": true,
+   "direct_held": [
+    "t2"
+   ],
+   "via_reconstruction_held": [],
+   "unresolved_items_touching_or_unplaced": 0,
+   "scope": "one extraction pass; relations Milcah did not detect may exist"
+  },
+  "scrutiny": {
+   "contract": "milcah.transition-scrutiny/1",
+   "request_digest": "sha256:67760bca06b3a0cccf6f530faae4909921e6a45a119b8f1ea2f79bc2440ad4c6",
+   "scope": {
+    "mind": "opus-eval",
+    "grant": "read"
+   },
+   "coverage": {
+    "candidate_located": true,
+    "direct_held": [
+     "t2"
+    ],
+    "via_reconstruction_held": [],
+    "unresolved_items_touching_or_unplaced": 0,
+    "scope": "one extraction pass; relations Milcah did not detect may exist"
+   },
+   "status": "examined",
+   "stop": {
+    "reason": "unresolved_dissonance",
+    "detail": null,
+    "model_calls": 1
+   },
+   "transitions": [
+    {
+     "transition": {
+      "id": "t1",
+      "text": "Privileged access is protected because multi-factor authentication is enabled on every privileged account.",
+      "source": {
+       "ref": "note:9",
+       "revision": "1"
+      },
+      "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+     },
+     "coverage": "addressed",
+     "direct_conflicts": [],
+     "defeaters": [],
+     "relations": [
+      {
+       "dependent": {
+        "proposition_id": "t1",
+        "quote": "multi-factor authentication is enabled on every privileged account",
+        "start": 39,
+        "end": 105,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "ground": {
+        "proposition_id": "a",
+        "quote": "The audit found every privileged account had multi-factor authentication enabled.",
+        "start": 0,
+        "end": 81,
+        "text_sha256": "sha256:bc08896d1588e9d42fd8b44e1f5dc94c6dd0bb686a95cef2b3f5d6c8cf6e3c49"
+       },
+       "relation": "evidence",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t1",
+        "quote": "Privileged access is protected",
+        "start": 0,
+        "end": 30,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "ground": {
+        "proposition_id": "t1",
+        "quote": "multi-factor authentication is enabled on every privileged account",
+        "start": 39,
+        "end": 105,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "relation": "premise",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t1",
+        "quote": "Privileged access is protected",
+        "start": 0,
+        "end": 30,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "ground": {
+        "reconstruction": "Having multi-factor authentication enabled on every privileged account is enough for privileged access to be protected."
+       },
+       "relation": "warrant",
+       "polarity": "supports"
+      }
+     ],
+     "grounds": [
+      {
+       "unit": {
+        "proposition_id": "t1",
+        "quote": "multi-factor authentication is enabled on every privileged account",
+        "start": 39,
+        "end": 105,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "groups": [
+        {
+         "polarity": "supports",
+         "quotes": [
+          {
+           "proposition_id": "a",
+           "quote": "The audit found every privileged account had multi-factor authentication enabled.",
+           "start": 0,
+           "end": 81,
+           "text_sha256": "sha256:bc08896d1588e9d42fd8b44e1f5dc94c6dd0bb686a95cef2b3f5d6c8cf6e3c49"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "unit": {
+        "proposition_id": "t1",
+        "quote": "Privileged access is protected",
+        "start": 0,
+        "end": 30,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "groups": [
+        {
+         "polarity": "supports",
+         "quotes": [
+          {
+           "proposition_id": "t1",
+           "quote": "multi-factor authentication is enabled on every privileged account",
+           "start": 39,
+           "end": 105,
+           "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "dissonance": [],
+     "gaps": [
+      {
+       "kind": "missing_ground",
+       "unit": {
+        "proposition_id": "t1",
+        "quote": "multi-factor authentication is enabled on every privileged account",
+        "start": 39,
+        "end": 105,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "needed": "Confirmation that the audit finding still applies now (no accounts added or changed since the audit)",
+       "source": null
+      },
+      {
+       "kind": "missing_ground",
+       "unit": {
+        "proposition_id": "t1",
+        "quote": "Privileged access is protected",
+        "start": 0,
+        "end": 30,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "needed": "Evidence about privileged-access protections other than MFA",
+       "source": null
+      }
+     ],
+     "assessments": [
+      {
+       "unit": {
+        "proposition_id": "t1",
+        "quote": "multi-factor authentication is enabled on every privileged account",
+        "start": 39,
+        "end": 105,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "assessment": "Supported by the audit report if the audit is current and complete.",
+       "advisory": true,
+       "attribution": "author",
+       "applicability": "applies",
+       "sufficiency": "unknown",
+       "scope": "privileged accounts covered by the audit"
+      },
+      {
+       "unit": {
+        "proposition_id": "t1",
+        "quote": "Privileged access is protected",
+        "start": 0,
+        "end": 30,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "assessment": "Rests on MFA alone through an unstated sufficiency warrant.",
+       "advisory": true,
+       "attribution": "author",
+       "applicability": "limited",
+       "sufficiency": "insufficient",
+       "scope": "privileged access"
+      }
+     ]
+    },
+    {
+     "transition": {
+      "id": "t2",
+      "text": "The system is therefore compliant with the full access-control standard.",
+      "source": {
+       "ref": "note:10",
+       "revision": "1"
+      },
+      "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+     },
+     "coverage": "addressed",
+     "direct_conflicts": [],
+     "defeaters": [
+      {
+       "between": [
+        {
+         "proposition_id": "t2",
+         "quote": "The system is therefore compliant with the full access-control standard.",
+         "start": 0,
+         "end": 72,
+         "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "The access-control standard has twelve controls; multi-factor authentication is one of them.",
+         "start": 0,
+         "end": 92,
+         "text_sha256": "sha256:049d800e134683d62dba51ff46fb69552ba3155e459c4577e256f1c0a192873d"
+        }
+       ],
+       "basis": "undermining_relation",
+       "relation": "evidence"
+      },
+      {
+       "between": [
+        {
+         "proposition_id": "t2",
+         "quote": "The system is therefore compliant with the full access-control standard.",
+         "start": 0,
+         "end": 72,
+         "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "The access-control standard has twelve controls; multi-factor authentication is one of them.",
+         "start": 0,
+         "end": 92,
+         "text_sha256": "sha256:049d800e134683d62dba51ff46fb69552ba3155e459c4577e256f1c0a192873d"
+        }
+       ],
+       "basis": "undermining_ground"
+      }
+     ],
+     "relations": [
+      {
+       "dependent": {
+        "proposition_id": "t2",
+        "quote": "The system is therefore compliant with the full access-control standard.",
+        "start": 0,
+        "end": 72,
+        "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+       },
+       "ground": {
+        "proposition_id": "t1",
+        "quote": "Privileged access is protected",
+        "start": 0,
+        "end": 30,
+        "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+       },
+       "relation": "premise",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t2",
+        "quote": "The system is therefore compliant with the full access-control standard.",
+        "start": 0,
+        "end": 72,
+        "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+       },
+       "ground": {
+        "reconstruction": "Meeting the multi-factor authentication control (protecting privileged access) is enough for compliance with the full access-control standard."
+       },
+       "relation": "warrant",
+       "polarity": "supports"
+      },
+      {
+       "dependent": {
+        "proposition_id": "t2",
+        "quote": "The system is therefore compliant with the full access-control standard.",
+        "start": 0,
+        "end": 72,
+        "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+       },
+       "ground": {
+        "proposition_id": "c",
+        "quote": "The access-control standard has twelve controls; multi-factor authentication is one of them.",
+        "start": 0,
+        "end": 92,
+        "text_sha256": "sha256:049d800e134683d62dba51ff46fb69552ba3155e459c4577e256f1c0a192873d"
+       },
+       "relation": "evidence",
+       "polarity": "undermines"
+      }
+     ],
+     "grounds": [
+      {
+       "unit": {
+        "proposition_id": "t2",
+        "quote": "The system is therefore compliant with the full access-control standard.",
+        "start": 0,
+        "end": 72,
+        "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+       },
+       "groups": [
+        {
+         "polarity": "supports",
+         "quotes": [
+          {
+           "proposition_id": "t1",
+           "quote": "Privileged access is protected",
+           "start": 0,
+           "end": 30,
+           "text_sha256": "sha256:831f81b7638fb269158df7f61562d3e26da6996db479c1aee95c92fc1ea352ac"
+          }
+         ]
+        },
+        {
+         "polarity": "undermines",
+         "quotes": [
+          {
+           "proposition_id": "c",
+           "quote": "The access-control standard has twelve controls; multi-factor authentication is one of them.",
+           "start": 0,
+           "end": 92,
+           "text_sha256": "sha256:049d800e134683d62dba51ff46fb69552ba3155e459c4577e256f1c0a192873d"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "dissonance": [
+      {
+       "between": [
+        {
+         "proposition_id": "t2",
+         "quote": "The system is therefore compliant with the full access-control standard.",
+         "start": 0,
+         "end": 72,
+         "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "The access-control standard has twelve controls; multi-factor authentication is one of them.",
+         "start": 0,
+         "end": 92,
+         "text_sha256": "sha256:049d800e134683d62dba51ff46fb69552ba3155e459c4577e256f1c0a192873d"
+        }
+       ],
+       "basis": "undermining_relation",
+       "relation": "evidence"
+      },
+      {
+       "between": [
+        {
+         "proposition_id": "t2",
+         "quote": "The system is therefore compliant with the full access-control standard.",
+         "start": 0,
+         "end": 72,
+         "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+        },
+        {
+         "proposition_id": "c",
+         "quote": "The access-control standard has twelve controls; multi-factor authentication is one of them.",
+         "start": 0,
+         "end": 92,
+         "text_sha256": "sha256:049d800e134683d62dba51ff46fb69552ba3155e459c4577e256f1c0a192873d"
+        }
+       ],
+       "basis": "undermining_ground"
+      }
+     ],
+     "gaps": [
+      {
+       "kind": "missing_ground",
+       "unit": {
+        "proposition_id": "t2",
+        "quote": "The system is therefore compliant with the full access-control standard.",
+        "start": 0,
+        "end": 72,
+        "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+       },
+       "needed": "Evidence that the other eleven access-control controls are met",
+       "source": {
+        "proposition_id": "c",
+        "quote": "The access-control standard has twelve controls",
+        "start": 0,
+        "end": 47,
+        "text_sha256": "sha256:049d800e134683d62dba51ff46fb69552ba3155e459c4577e256f1c0a192873d"
+       }
+      }
+     ],
+     "assessments": [
+      {
+       "unit": {
+        "proposition_id": "t2",
+        "quote": "The system is therefore compliant with the full access-control standard.",
+        "start": 0,
+        "end": 72,
+        "text_sha256": "sha256:01f7ccec7e38e93611997eb1cfc82017fbe6c694e701022bed3249259f199c29"
+       },
+       "assessment": "Not established. The grounds cover only one of twelve controls. Missing evidence on the other eleven does not show the system is non-compliant.",
+       "advisory": true,
+       "attribution": "author",
+       "applicability": "limited",
+       "sufficiency": "insufficient",
+       "scope": "full access-control standard"
+      }
+     ]
+    }
+   ],
+   "unplaced_gaps": [
+    {
+     "kind": "reconstruction",
+     "text": "Having multi-factor authentication enabled on every privileged account is enough for privileged access to be protected.",
+     "detail": "implicit step supplied by the model, not attributed to any author"
+    },
+    {
+     "kind": "reconstruction",
+     "text": "Meeting the multi-factor authentication control (protecting privileged access) is enough for compliance with the full access-control standard.",
+     "detail": "implicit step supplied by the model, not attributed to any author"
+    },
+    {
+     "kind": "missing_ground",
+     "unit": {
+      "reconstruction": "Having multi-factor authentication enabled on every privileged account is enough for privileged access to be protected."
+     },
+     "needed": "Grounds that MFA alone is enough to protect privileged access (other access protections are not addressed)",
+     "source": null
+    }
+   ]
+  }
+ }
+}

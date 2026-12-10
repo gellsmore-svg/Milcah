@@ -40,7 +40,9 @@ import json
 from collections.abc import Callable
 from typing import Any
 
-from milcah.extraction import POLARITIES, build_extraction_prompt, parse_extraction_response
+from milcah.extraction import (
+    APPLICABILITY, POLARITIES, SUFFICIENCY, build_extraction_prompt, parse_extraction_response,
+)
 from milcah.models import Framework, Segment, SourceType
 
 CONTRACT = "milcah.consult/2"
@@ -309,9 +311,17 @@ def _interpret(request: dict, units, bounds) -> dict:
         for missing in meta.get("missing_grounds", []):
             unknowns.append({"kind": "missing_ground", "unit": here, "needed": missing["needed"],
                              "source": _ref_from_span(missing.get("source_span"), bounds)})
-        if meta.get("assessment"):
-            assessments.append({"unit": here, "assessment": meta["assessment"], "advisory": True,
-                                "attribution": meta.get("attribution", "unspecified")})
+        # Advisory qualifiers appear only when the model supplied one; absent means unknown,
+        # so results without them keep the existing consult/2 shape.
+        qualifiers = meta.get("qualifiers") or {}
+        qualified = (qualifiers.get("applicability", "unknown") != "unknown"
+                     or qualifiers.get("sufficiency", "unknown") != "unknown")
+        if meta.get("assessment") or qualified:
+            entry = {"unit": here, "assessment": meta.get("assessment") or "", "advisory": True,
+                     "attribution": meta.get("attribution", "unspecified")}
+            if qualified:
+                entry.update(qualifiers)
+            assessments.append(entry)
     bearing, coverage = _bearing(request["candidate"]["id"], relations, grounds, unknowns, refs.values())
     stop = ("unresolved_dissonance" if dissonance else "completed" if relations or grounds else "no_relations")
     return _result(request, stop, relations=relations, grounds=grounds, dissonance=dissonance, unknowns=unknowns,
@@ -503,6 +513,10 @@ def _validate(result: Any, request: Any) -> list[str]:
             errors.append(f"assessments[{i}] must be advisory")
         if not isinstance(entry.get("assessment"), str):
             errors.append(f"assessments[{i}]: assessment must be text")
+        if entry.get("applicability", "unknown") not in APPLICABILITY:
+            errors.append(f"assessments[{i}]: applicability must be one of " + ", ".join(APPLICABILITY))
+        if entry.get("sufficiency", "unknown") not in SUFFICIENCY:
+            errors.append(f"assessments[{i}]: sufficiency must be one of " + ", ".join(SUFFICIENCY))
     bearing = result.get("bearing")
     if bearing not in BEARINGS:
         errors.append("bearing must be one of " + ", ".join(BEARINGS))
