@@ -37,8 +37,12 @@ def inspect_transitions(result: dict, request: dict, transition_ids: list[str]) 
         gaps = [gap for gap in result["unknowns"]
                 if any(matches(gap.get(key)) for key in ("unit", "dependent", "ground"))]
         assessments = [item for item in result["assessments"] if matches(item["unit"])]
+        addressed = any((relations, grounds, challenges, gaps, assessments))
         transitions.append({
             "transition": originals[transition_id],
+            "coverage": ("addressed" if addressed else "no-assessment") if ran else "unavailable",
+            "direct_conflicts": [challenge for challenge in challenges if challenge["basis"] == "conflict"],
+            "defeaters": [challenge for challenge in challenges if challenge["basis"] != "conflict"],
             "relations": relations,
             "grounds": grounds,
             "dissonance": challenges,
