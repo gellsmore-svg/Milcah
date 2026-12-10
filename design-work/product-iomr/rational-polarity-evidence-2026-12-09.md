@@ -142,6 +142,76 @@ My reading, which is inference and not a score, is twofold. First, the model tre
 
 Next, I propose clarifying that a report that something did *not* happen is positive contrary evidence, not an absence. The model should still link the rule and the other grounds when a ground is missing. I would test that on a fresh precommitted key (v4).
 
+## M2 integration follow-up: consult/2 and kinds of negative information
+
+The owner review of `4b9be2b` asked for three things: a hardened consumer boundary (A), honest no-change semantics (B), and one focused experiment on kinds of absence before integrating (C). Each review finding was reproduced as a failing probe before it was fixed.
+
+### A. `milcah.consult/2` (`9cdea05`)
+
+**Before the fix:**
+- `consult` crashed on a non-list `propositions` or an unhashable id.
+- `validate_consult_result` crashed on a non-object relation or `stop`.
+- It accepted results with missing originals, a replayed request id, and bad references in unknowns or dissonance.
+- Provider error text was echoed back unbounded.
+
+**Now:**
+- **Request validation is total.** Ids must be unique non-empty strings; the request must be plain JSON within size limits; the budget is 0–1, and `true` is rejected. An invalid request yields no originals, relations or digest.
+- **Results are bound to one request.** Each result carries `request_digest`, and validation requires the exact `request_id`, `scope`, `candidate_id` and digest, plus the complete original set exactly once (text, source and hash).
+- **Every reference is checked strictly.** That includes unknowns, assessments, dissonance (exactly two sides and a known basis), relation type, conflict polarity, stop reason, call count and detail length. Validation never raises.
+- **Failures are contained.** Provider errors report only the exception type. Non-text replies and parser exceptions become `malformed_output`.
+
+There are 62 new tests: malformed requests and results, 28 targeted mutations, replay against another request, and the bearing cases. Validation proves shape and fidelity to the request. It does not prove truth, authority or rational adequacy, so the consumer still rechecks its own scope.
+
+### B. Bearing instead of a bare no-change
+
+`bearing` takes one of three values:
+- `bears`: a direct relation or ground group of any polarity, or one step through a reconstruction, connects the candidate to a held proposition.
+- `no_detected_bearing`: the candidate was located, nothing about it is unresolved, and the scope is stated as "one extraction pass; relations Milcah did not detect may exist".
+- `incomplete`: anything else.
+
+`coverage` lists the direct and via-reconstruction held propositions. `no_change` remains as a compatibility view. The contract is versioned because the meaning changed.
+
+### C. Kinds of negative information (`e8d9d91`)
+
+I removed the categorical sentence the owner objected to. The guidance now distinguishes four kinds of negative or opposing information:
+- an absent ground;
+- a report of non-occurrence, whose force depends on scope, period, method and reliability;
+- a contrary positive observation;
+- a conflict under the same conditions.
+
+A missing required condition may undermine a *permission* conclusion without showing that the event did not happen, and the rule and the present grounds stay linked.
+
+**Case set v4** has 7 fresh texts, precommitted at `e8d9d91` before any run. Where the text leaves force conditional, the key allows a set of polarities. Unanchored links are recorded in full for audit. Each arm made 21 calls on the same model with 0 errors.
+
+| v4 | `e8d9d91` (integrated) | `aab373a` | `562e4a0` |
+|---|---|---|---|
+| Expected links found | **16/21** | 11/21 | 14/21 |
+| Polarity correct, of found | 12/16 | 10/11 | 14/14 |
+| False anchored links | 2 | 2 | 3 |
+| Unanchored links (recorded, not scored) | **19** | 23 | 33 |
+| Unsupported inferences | 0 | 0 | 0 |
+| Conflict link / false conflict | 3/3 / 0/3 | 3/3 / 0/3 | 3/3 / 0/3 |
+| Missing ground recorded | 6/6, any 3/3 | 6/6, 3/3 | 6/6, 3/3 |
+| Mixed contrary + missing: rule linked | 3/3 | 1/3 | 1/3 |
+| Mean in/out tokens; median wall | 2,285/994; 9.3 s | 2,002/1,079; 8.8 s | 1,928/1,163; 10.2 s |
+| Cost | $0.59 | $0.61 | $0.64 |
+
+**Misses with the integrated guidance:**
+- **Uncertain testimony:** the passer-by's report was left unlinked to the claim it bears on in 3/3 trials. This happens in every arm, so it is not a regression.
+- **More hedging:** the passed credit check was typed `unknown` towards "the loan may be paid out" in 3/3 trials, and the scoped negative result was typed `unknown` in 1/3. The key expects `supports`.
+- **The customer report:** it was linked in only 1/3 trials in the mixed case.
+- **False links:** both are camera coverage → "no one was seen" as support. That is arguably sound, but the key does not allow it. The other arms made the same link.
+
+As the owner directed, tuning stops here. The guidance is integrated with these limits stated.
+
+RS has been asked, in its own directive, to supply author-grounded examples of kinds of absence. They are not yet available, so v4 is generic synthetic text.
+
+### D. Live consumer check on consult/2
+
+`experiments/consult_live.py` case set 2 adds precommitted bearing expectations: conflict, support and missing-ground should `bear`, and the unrelated control should be `no_detected_bearing`. Run at `f85998f`: 8 calls, 0 errors, **30/30 key checks**, bearing as precommitted in 8/8, originals unchanged and nothing adopted in 8/8. Mean 2,298 input and 1,469 output tokens, median 12.9 s, $0.32.
+
+The first attempt, at `fe8d1b3` on 9 December, hit the account's usage limit after two cases. The remaining six stopped cleanly as `provider_unavailable`, with bearing `incomplete` and `no_change` null. That was an unplanned real exercise of the unavailable-provider path. A concurrent Codex session committed that trace (`f85998f`) and ran the same four cases on GPT-6.2-Sol through a new opt-in `CodexCliRoute` (`m2-codex-consult.md`).
+
 ## IOMR amendment through SCL
 
 `design-work/product-iomr/iomr-amendment-m2-2026-12-09.py` called `update_proposal` through the SCL service at main `bd790714bd22462d1a85c95bc1c39e0235bffcef`. That revision is a verified successor of the reviewed `a84347d`, differing only in `AGENTS.md` and `BUILD-NEXT.md`. The script read the live proposal and checked both expected revisions before writing. The identical amendment was rehearsed first on a scratch copy.
