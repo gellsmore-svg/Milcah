@@ -244,6 +244,13 @@ Five existing requirements gained evidence references, and OQ-001's context reco
 
 **Follow-up after the absence run.** `iomr-amendment-absence-2026-12-09.py` used the same service and pin and was rehearsed first. It moved the proposal revision from `11ae481c…` to `673742b083c656ae7cccd884a788fc8c51d031a8092a198c1189ccca8a28a8dc` (93 changes). It validates with 0 findings, the candidate is `acec5034e0f2f4d734a328088c64985ebd35dc4109ac22e58a8cf5d20ae0e79d`, and there are 0 destructive changes. The gap on `requirement-typed-rational-relations` now records the under-linking. It is still `proposed`, and nothing is approved.
 
+**M2 follow-up and owner position/coherence input (10 December).** `iomr-amendment-m2-followup-2026-12-10.py` used the same service and pin, rehearsed first, and made two `update_proposal` calls:
+
+1. It appended the owner-staged `POSITION-COHERENCE-AMENDMENT-REQUEST.json` unchanged, after checking that its expected base and proposal revisions matched and that no ids overlapped. That adds 7 operations: one source and two stated requirements, `requirement-scrutinise-substantiation-independently` and `requirement-scrutiny-does-not-confer-commitment`, each with two trace links. The revision moved from `673742b0…` to `11dea9d917bf469a2b369959f90aeda7d73e8a53f0287d2a1759bdd18b725bdd`.
+2. It cited the consult/2 and v4 evidence and refreshed the gaps on `requirement-consumer-receives-evidence-not-adoption` and `requirement-typed-rational-relations`. The revision moved to `d3ddf73bd2989b4bf14d0a2820e3d2500469964097370a3abde0d2240f7ea2c1`.
+
+The proposal now has 101 changes and validates with 0 findings. The candidate is `0debb776aeccb76b91e5bc2dd83f4f5027c699d63b2debecc71c5126421aa735`, with 0 destructive changes. All four intents are traceable, with no local open-question blockers. It is still `proposed`, and nothing is approved. The substantiation requirement is not yet implemented.
+
 ## Reproduce
 
 ```sh

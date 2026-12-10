@@ -780,10 +780,11 @@
             "grounded-links-evidence-2026-12-09:design-work/product-iomr/grounded-links-evidence-2026-12-09.md#Results (24 trials each)",
             "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Holdout: new extractor vs M1 baseline, same model",
             "polarity-evidence-2026-12-09-r2:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Direct conflict link (`562e4a0`)",
-            "polarity-evidence-2026-12-09-r3:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Absence is not contrary evidence (`aab373a`)"
+            "polarity-evidence-2026-12-09-r3:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Absence is not contrary evidence (`aab373a`)",
+            "polarity-evidence-2026-12-10-r4:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#C. Kinds of negative information (`e8d9d91`)"
           ],
           "acceptance": "On a precommitted raw-text holdout scored against the same model's baseline, report found, missed and false anchored links, unanchored links, role and polarity accuracy, missing grounds and support wrongly drawn from absent or contrary evidence.",
-          "gaps": "Polarity and conflict links are opt-in on the grounded path. Since aab373a an absence is no longer linked as contrary evidence (0/9), but when a ground is missing the model can under-link: a report of non-occurrence was not linked as undermining (0/3) and a rule link was dropped (2/3). Per-segment extraction cannot link across segments; placement is not exercised."
+          "gaps": "Opt-in on the grounded path. On the v4 holdout the integrated guidance found 16/21 links with 12/16 polarity correct; uncertain testimony stayed unlinked (0/3 in every arm) and the model hedges with unknown polarity on permission conclusions. Per-segment extraction cannot link across segments; placement is not exercised; unanchored links are recorded but not scored."
         }
       }
     },
@@ -842,10 +843,13 @@
             "owner-direction-m1-m2-2026-12-09:BUILD-NEXT.md#P1 (parallel, cognitive quality critical) — rational coherence, M2.2",
             "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Consult contract (`milcah.consult/1`)",
             "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Live run",
-            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Exit criterion and gaps"
+            "polarity-evidence-2026-12-09:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#Exit criterion and gaps",
+            "polarity-evidence-2026-12-10-r4:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#A. `milcah.consult/2` (`9cdea05`)",
+            "polarity-evidence-2026-12-10-r4:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#B. Bearing instead of a bare no-change",
+            "polarity-evidence-2026-12-10-r4:design-work/product-iomr/rational-polarity-evidence-2026-12-09.md#D. Live consumer check on consult/2"
           ],
           "acceptance": "A live model call through the consumer's own route; deterministic validation of every reference against the request text; conflicting, supporting, unrelated and missing-ground controls.",
-          "gaps": "Exercised through an example consumer; Abigail's host adapter does not consume it yet and no host has discovered the Keturah declaration. Which Abigail intent it informs remains OQ-001."
+          "gaps": "consult/2 is hardened and exercised live through an example consumer on Opus and, by a concurrent session, on GPT-6.2-Sol; Abigail's host adapter does not consume it yet and no host has discovered the Keturah declaration. Validation proves shape and fidelity to the request, not truth or authority. Which Abigail intent it informs remains OQ-001."
         }
       }
     },
@@ -1177,6 +1181,98 @@
         "Blocks": "testimony-evidence-policy",
         "Resolution": "",
         "Evidence": "live-scrutiny-evidence-2026-12-08:design-work/product-iomr/live-scrutiny-evidence-2026-12-08.md#Open question for the owner, with working recommendation"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "position-coherence-owner-20261209",
+        "path": "design-work/product-iomr/POSITION-COHERENCE-20261209.md",
+        "ref": "903d004b00a0d5ac9e4e8ceffe139357b8dfbbb0"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "polarity-evidence-2026-12-10-r4",
+        "path": "design-work/product-iomr/rational-polarity-evidence-2026-12-09.md",
+        "ref": "fa19f6fbfa0a160bd9262bcdee41868128cb466a"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-scrutinise-substantiation-independently",
+        "type": "Requirement",
+        "name": "Scrutinise substantiation independently of dissonance",
+        "description": "Milcah SHALL identify applicable grounded coherence factors and warrants along consequential reasoning transitions, retaining explicit dissonance independently of gaps in substantive support and unknown assessment coverage. A lack of detected contradiction SHALL NOT imply adequate substantiation or truth, nor shall waypoint count establish warrant.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "position-coherence-owner-20261209:design-work/product-iomr/POSITION-COHERENCE-20261209.md#Milcah-specific boundary"
+          ],
+          "acceptance": "On a precommitted holdout distinguish well-supported discordant, speculative concordant, substantively concordant within assessed scope and incomplete assessment. Return exact grounds, gaps and contrary factors independently; show a new ground fills one transition without resolving a separate conflict.",
+          "gaps": "Candidate formalisation; reconcile overlap with existing requirements; not implemented or approved."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutinise-substantiation-independently-specifies-model-inspect-reasoning",
+        "type": "specifies",
+        "from": "requirement-scrutinise-substantiation-independently",
+        "to": "model-inspect-reasoning",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutinise-substantiation-independently-specifies-model-report-scrutiny",
+        "type": "specifies",
+        "from": "requirement-scrutinise-substantiation-independently",
+        "to": "model-report-scrutiny",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-scrutiny-does-not-confer-commitment",
+        "type": "Requirement",
+        "name": "Scrutiny does not decide commitment or authority",
+        "description": "Milcah SHALL return bounded advisory scrutiny of the participant's position, its reasoning transitions, gaps, dissonance and applicable scope without deciding the participant's commitment, replacing their position or conferring governing authority. A proposed purpose-relative sufficiency assessment remains a candidate policy, not a universal threshold.",
+        "status": "proposed",
+        "metadata": {
+          "basis": "stated",
+          "evidence": [
+            "position-coherence-owner-20261209:design-work/product-iomr/POSITION-COHERENCE-20261209.md#Milcah-specific boundary"
+          ],
+          "acceptance": "Given two participants and one candidate, keep attributed statements and assessment separate; no detected bearing is not proof of no relationship. Show different scopes and purposes without assuming a governing position or adoption.",
+          "gaps": "Candidate formalisation; reconcile overlap with existing requirements; not implemented or approved."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutiny-does-not-confer-commitment-specifies-model-inspect-reasoning",
+        "type": "specifies",
+        "from": "requirement-scrutiny-does-not-confer-commitment",
+        "to": "model-inspect-reasoning",
+        "rationale": "The scrutiny boundary applies to this interaction."
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-scrutiny-does-not-confer-commitment-specifies-model-report-scrutiny",
+        "type": "specifies",
+        "from": "requirement-scrutiny-does-not-confer-commitment",
+        "to": "model-report-scrutiny",
+        "rationale": "The scrutiny boundary applies to this interaction."
       }
     }
   ],
