@@ -315,12 +315,13 @@ def _interpret(request: dict, units, bounds) -> dict:
         # so results without them keep the existing consult/2 shape.
         qualifiers = meta.get("qualifiers") or {}
         qualified = (qualifiers.get("applicability", "unknown") != "unknown"
-                     or qualifiers.get("sufficiency", "unknown") != "unknown")
+                     or qualifiers.get("sufficiency", "unknown") != "unknown"
+                     or bool(qualifiers.get("scope")))
         if meta.get("assessment") or qualified:
             entry = {"unit": here, "assessment": meta.get("assessment") or "", "advisory": True,
                      "attribution": meta.get("attribution", "unspecified")}
             if qualified:
-                entry.update(qualifiers)
+                entry.update({key: value for key, value in qualifiers.items() if value is not None})
             assessments.append(entry)
     bearing, coverage = _bearing(request["candidate"]["id"], relations, grounds, unknowns, refs.values())
     stop = ("unresolved_dissonance" if dissonance else "completed" if relations or grounds else "no_relations")
@@ -515,6 +516,11 @@ def _validate(result: Any, request: Any) -> list[str]:
             errors.append(f"assessments[{i}]: assessment must be text")
         if entry.get("applicability", "unknown") not in APPLICABILITY:
             errors.append(f"assessments[{i}]: applicability must be one of " + ", ".join(APPLICABILITY))
+        qualifier_scope = entry.get("scope")
+        if qualifier_scope is not None and (
+            not isinstance(qualifier_scope, str) or not qualifier_scope.strip() or len(qualifier_scope) > 200
+        ):
+            errors.append(f"assessments[{i}]: scope must be text of at most 200 characters")
         if entry.get("sufficiency", "unknown") not in SUFFICIENCY:
             errors.append(f"assessments[{i}]: sufficiency must be one of " + ", ".join(SUFFICIENCY))
     bearing = result.get("bearing")

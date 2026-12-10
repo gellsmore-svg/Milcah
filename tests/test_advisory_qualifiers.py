@@ -42,3 +42,13 @@ def test_validation_rejects_invented_qualifier_values():
                                                     assessment="Fine.")))
     result["assessments"][0]["sufficiency"] = "proven"
     assert any("sufficiency" in error for error in validate_consult_result(result, REQUEST))
+
+
+def test_scope_only_is_preserved_and_invalid_outer_scope_is_rejected():
+    unit = _qualified(_unit("u1", "observation", REQUEST["propositions"][0]["text"]), scope="Depot only")
+    result = consult(REQUEST, lambda _: _reply(unit))
+    entry, = result["assessments"]
+    assert entry["scope"] == "Depot only"
+    assert validate_consult_result(result, REQUEST) == []
+    entry["scope"] = {"scope": "forged shape"}
+    assert any("scope must be text" in error for error in validate_consult_result(result, REQUEST))
