@@ -1,5 +1,10 @@
 # CURRENT NEXT TRANCHE — 10 December 2026 evening — M2.7 one mind, automatic retention and pertinence
 
+## Owner clarification — optional personal attribution (10 December)
+
+[Updated owner direction](https://github.com/gellsmore-svg/Abigail/blob/b79ea0dff2ef0a40b4aed9da2cde83fed389e7d4/design-work/initial-product-iomr/OWNER-DIRECTION-20261210.md). Distinguish the source/relay of a claim, attributed original speaker when known, and Abigail's own inference. Unknown attribution is valid; do not invent a speaker or collapse competing accounts. Attribution is provenance, not warrant. Use existing supplier fields where possible; preserve exact source anchors and unknown attribution in scrutiny. Update relevant model via reviewed service.
+
+
 Reviewed branch `codex/m2-scrutiny`, #23 387baa22. Earlier directions superseded where inconsistent.
 
 ## P1 — rational attention and grounded interpretation
