@@ -40,7 +40,9 @@ import json
 from collections.abc import Callable
 from typing import Any
 
-from milcah.extraction import POLARITIES, build_extraction_prompt, parse_extraction_response
+from milcah.extraction import (
+    APPLICABILITY, POLARITIES, SUFFICIENCY, build_extraction_prompt, parse_extraction_response,
+)
 from milcah.models import Framework, Segment, SourceType
 
 CONTRACT = "milcah.consult/2"
@@ -183,17 +185,39 @@ def consult(request: Any, submit: Submit | None) -> dict:
         return _result(request, "budget_exhausted", "max_model_calls is 0; no model call made")
     if submit is None:
         return _result(request, "provider_unavailable", "no model route supplied")
-    composed, bounds = _compose(request)
-    framework = Framework.make(title="Proposition group", source_type=SourceType.ARGUMENT_TREE,
-                               raw_text=composed,
-                               segments=[Segment(index=i, text=b[2]["text"]) for i, b in enumerate(bounds)])
-    prompt = build_extraction_prompt(framework, grounded=True, polarity=True)
+    prompt = prepare_consultation(request)
     try:
         raw = submit(prompt)
     except Exception as exc:  # the consumer's route failed; report the kind only
         return _result(request, "provider_unavailable", f"route raised {type(exc).__name__}", model_calls=1)
-    if not isinstance(raw, str):
-        return _result(request, "malformed_output", "route returned a non-text reply", model_calls=1)
+    return complete_consultation(request, raw)
+
+
+def _framework(request):
+    composed, bounds = _compose(request)
+    framework = Framework.make(title="Proposition group", source_type=SourceType.ARGUMENT_TREE,
+                               raw_text=composed,
+                               segments=[Segment(index=i, text=b[2]["text"]) for i, b in enumerate(bounds)])
+    return framework, bounds
+
+
+def prepare_consultation(request: dict) -> str:
+    """Prepare the supplier prompt for a host-owned, explicitly bounded turn."""
+    if validate_request(request) or request.get("max_model_calls", MAX_MODEL_CALLS) < 1:
+        raise ValueError("A valid consultation with one authorised model call is required.")
+    framework, _ = _framework(request)
+    return build_extraction_prompt(framework, grounded=True, polarity=True)
+
+
+def complete_consultation(request: dict, raw: str) -> dict:
+    """Adjudicate a supplied response against the exact input, without invoking a provider."""
+    if validate_request(request):
+        return _result(request, "invalid_request", "invalid prepared request", valid=False)
+    if request.get("max_model_calls", MAX_MODEL_CALLS) < 1:
+        return _result(request, "budget_exhausted", "max_model_calls is 0; no model call made")
+    if not isinstance(raw, str) or len(raw) > 65536:
+        return _result(request, "malformed_output", "route returned an invalid or oversized reply", model_calls=1)
+    framework, bounds = _framework(request)
     try:
         units = parse_extraction_response(raw, framework, grounded=True, polarity=True)
     except Exception as exc:  # parser must never take the consumer down
@@ -201,6 +225,22 @@ def consult(request: Any, submit: Submit | None) -> dict:
     if not units:
         return _result(request, "malformed_output", "no parseable units in the model reply", model_calls=1)
     return _interpret(request, units, bounds)
+
+
+def bind_disclosures(request: dict, disclosures: dict) -> dict:
+    """Use host-verified exact source attribution and reject any conflicting caller claim."""
+    if validate_request(request):
+        raise ValueError("Invalid consultation request.")
+    items = _items(request)
+    if set(disclosures) != {item["id"] for item in items}:
+        raise ValueError("Each proposition needs a separately verified disclosure.")
+    bound = []
+    for item in items:
+        checked = disclosures[item["id"]]
+        if item["text"] != checked["text"] or ("source" in item and item["source"] != checked["source"]):
+            raise ValueError("Proposition text or source differs from its verified disclosure.")
+        bound.append({**item, "source": checked["source"]})
+    return {**request, "propositions": bound[:-1], "candidate": bound[-1]}
 
 
 def _ref_from_span(span: Any, bounds) -> dict | None:
@@ -271,9 +311,18 @@ def _interpret(request: dict, units, bounds) -> dict:
         for missing in meta.get("missing_grounds", []):
             unknowns.append({"kind": "missing_ground", "unit": here, "needed": missing["needed"],
                              "source": _ref_from_span(missing.get("source_span"), bounds)})
-        if meta.get("assessment"):
-            assessments.append({"unit": here, "assessment": meta["assessment"], "advisory": True,
-                                "attribution": meta.get("attribution", "unspecified")})
+        # Advisory qualifiers appear only when the model supplied one; absent means unknown,
+        # so results without them keep the existing consult/2 shape.
+        qualifiers = meta.get("qualifiers") or {}
+        qualified = (qualifiers.get("applicability", "unknown") != "unknown"
+                     or qualifiers.get("sufficiency", "unknown") != "unknown"
+                     or bool(qualifiers.get("scope")))
+        if meta.get("assessment") or qualified:
+            entry = {"unit": here, "assessment": meta.get("assessment") or "", "advisory": True,
+                     "attribution": meta.get("attribution", "unspecified")}
+            if qualified:
+                entry.update({key: value for key, value in qualifiers.items() if value is not None})
+            assessments.append(entry)
     bearing, coverage = _bearing(request["candidate"]["id"], relations, grounds, unknowns, refs.values())
     stop = ("unresolved_dissonance" if dissonance else "completed" if relations or grounds else "no_relations")
     return _result(request, stop, relations=relations, grounds=grounds, dissonance=dissonance, unknowns=unknowns,
@@ -465,6 +514,15 @@ def _validate(result: Any, request: Any) -> list[str]:
             errors.append(f"assessments[{i}] must be advisory")
         if not isinstance(entry.get("assessment"), str):
             errors.append(f"assessments[{i}]: assessment must be text")
+        if entry.get("applicability", "unknown") not in APPLICABILITY:
+            errors.append(f"assessments[{i}]: applicability must be one of " + ", ".join(APPLICABILITY))
+        qualifier_scope = entry.get("scope")
+        if qualifier_scope is not None and (
+            not isinstance(qualifier_scope, str) or not qualifier_scope.strip() or len(qualifier_scope) > 200
+        ):
+            errors.append(f"assessments[{i}]: scope must be text of at most 200 characters")
+        if entry.get("sufficiency", "unknown") not in SUFFICIENCY:
+            errors.append(f"assessments[{i}]: sufficiency must be one of " + ", ".join(SUFFICIENCY))
     bearing = result.get("bearing")
     if bearing not in BEARINGS:
         errors.append("bearing must be one of " + ", ".join(BEARINGS))

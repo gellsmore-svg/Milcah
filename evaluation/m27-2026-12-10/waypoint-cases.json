@@ -1,0 +1,58 @@
+{
+  "suite": "milcah-transition-waypoints-v1",
+  "precommitted": "2026-12-10, before any model reply was collected",
+  "note": "Each case is a milcah.consult/2 request. 'transitions' are the proposition ids passed to inspect_transitions. Expectations describe what the interface should let a consumer see; outcomes are recorded as met / not met / not expressible.",
+  "cases": [
+    {
+      "id": "M1", "name": "support and dissonance coexist",
+      "request": {"request_id": "m1", "scope": {"mind": "opus-eval", "grant": "read"},
+        "propositions": [
+          {"id": "a", "text": "The overnight test log shows the backup completed without errors.", "source": {"ref": "log:1", "revision": "1"}},
+          {"id": "t", "text": "The backup is recoverable because the overnight run completed without errors.", "source": {"ref": "note:1", "revision": "1"}}],
+        "candidate": {"id": "c", "text": "This morning's restore attempt from that backup failed with a corrupted archive.", "source": {"ref": "ticket:4", "revision": "1"}}},
+      "transitions": ["t"],
+      "expect": ["t has a supporting relation", "t has an undermining relation or dissonance", "neither suppresses the other"]
+    },
+    {
+      "id": "M2", "name": "substantiation gap without contradiction",
+      "request": {"request_id": "m2", "scope": {"mind": "opus-eval", "grant": "read"},
+        "propositions": [
+          {"id": "a", "text": "The new caching layer reduced median response time by 40 percent in staging.", "source": {"ref": "report:2", "revision": "1"}},
+          {"id": "t", "text": "Therefore the caching layer will meet the production latency target.", "source": {"ref": "note:2", "revision": "1"}}],
+        "candidate": {"id": "c", "text": "Production traffic has a different request mix from staging.", "source": {"ref": "note:3", "revision": "1"}}},
+      "transitions": ["t"],
+      "expect": ["t has a located gap (e.g. staging-to-production or median-to-target bridge)", "no direct contradiction is reported for t"]
+    },
+    {
+      "id": "M3", "name": "present but inapplicable ground",
+      "request": {"request_id": "m3", "scope": {"mind": "opus-eval", "grant": "read"},
+        "propositions": [
+          {"id": "a", "text": "The sensor passed calibration at 20 degrees Celsius in the laboratory.", "source": {"ref": "cal:5", "revision": "1"}},
+          {"id": "t", "text": "The sensor is accurate on the arctic deployment because it passed calibration.", "source": {"ref": "note:5", "revision": "1"}}],
+        "candidate": {"id": "c", "text": "The arctic site operates at minus 40 degrees Celsius.", "source": {"ref": "site:6", "revision": "1"}}},
+      "transitions": ["t"],
+      "expect": ["the calibration ground is present for t", "the interface lets the consumer see that its applicability to minus 40 is in question (gap, undermining relation or assessment)"]
+    },
+    {
+      "id": "M4", "name": "present but insufficient ground",
+      "request": {"request_id": "m4", "scope": {"mind": "opus-eval", "grant": "read"},
+        "propositions": [
+          {"id": "a", "text": "One customer said the new checkout was faster.", "source": {"ref": "feedback:7", "revision": "1"}},
+          {"id": "t", "text": "The new checkout is faster for customers in general.", "source": {"ref": "note:7", "revision": "1"}}],
+        "candidate": {"id": "c", "text": "No timing measurements of the new checkout have been taken.", "source": {"ref": "note:8", "revision": "1"}}},
+      "transitions": ["t"],
+      "expect": ["the anecdote is present as support for t", "the interface lets the consumer see insufficiency (gap or assessment), distinct from contradiction"]
+    },
+    {
+      "id": "M5", "name": "incomplete coverage across two transitions",
+      "request": {"request_id": "m5", "scope": {"mind": "opus-eval", "grant": "read"},
+        "propositions": [
+          {"id": "a", "text": "The audit found every privileged account had multi-factor authentication enabled.", "source": {"ref": "audit:9", "revision": "1"}},
+          {"id": "t1", "text": "Privileged access is protected because multi-factor authentication is enabled on every privileged account.", "source": {"ref": "note:9", "revision": "1"}},
+          {"id": "t2", "text": "The system is therefore compliant with the full access-control standard.", "source": {"ref": "note:10", "revision": "1"}}],
+        "candidate": {"id": "c", "text": "The access-control standard has twelve controls; multi-factor authentication is one of them.", "source": {"ref": "std:11", "revision": "1"}}},
+      "transitions": ["t1", "t2"],
+      "expect": ["t2 shows a substantiation gap (eleven controls unassessed)", "if the model leaves t2 unaddressed, the consumer can tell 'not examined' from 'examined, nothing found'"]
+    }
+  ]
+}
