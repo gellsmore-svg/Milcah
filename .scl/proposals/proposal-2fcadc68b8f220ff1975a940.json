@@ -4,6 +4,14 @@
     {
       "op": "declare_source",
       "source": {
+        "alias": "m28-milcah-verified",
+        "path": "tests/test_substantiation.py",
+        "ref": "1bff1eb75d21cf107a33bba646ace47d1fab8ef8"
+      }
+    },
+    {
+      "op": "declare_source",
+      "source": {
         "alias": "milcah-product-design",
         "path": "design-work/product-iomr/design-basis.md",
         "ref": "2026-12-07-issue-21-candidate"
@@ -1207,9 +1215,10 @@
           "basis": "stated",
           "evidence": [
             "position-coherence-owner-20261209:design-work/product-iomr/POSITION-COHERENCE-20261209.md#Milcah-specific boundary",
-            "focused-inquiry-scrutiny-20261209:design-work/product-iomr/focused-inquiry-scrutiny-20261209.md#Milcah scrutiny and focused inquiry"
+            "focused-inquiry-scrutiny-20261209:design-work/product-iomr/focused-inquiry-scrutiny-20261209.md#Milcah scrutiny and focused inquiry",
+            "m28-milcah-verified:tests/test_substantiation.py#L42"
           ],
-          "acceptance": "On a precommitted holdout distinguish well-supported discordant, speculative concordant, substantively concordant within assessed scope and incomplete assessment. Return exact grounds, gaps and contrary factors independently; show a new ground fills one transition without resolving a separate conflict.",
+          "acceptance": "On a precommitted holdout distinguish well-supported discordant, speculative concordant, substantively concordant within assessed scope and incomplete assessment. Return exact grounds, gaps and contrary factors independently; show a new ground fills one transition without resolving a separate conflict. Check a finite-result-to-physical-identity claim with a scope-limited finding and missing discriminating observation. Distinguish an undermining relation from direct conflict.",
           "gaps": "Structural projection and deterministic evidence present. Live evaluation of substantive grounding, contrary factors, and missed relationships remains open."
         }
       }
