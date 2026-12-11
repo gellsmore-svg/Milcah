@@ -37,3 +37,28 @@ def test_checked_result_and_explicit_scope_are_required():
         inspect_transitions(result, REQUEST, ["p2", "p2"])
     with pytest.raises(ValueError, match="Invalid consultation"):
         inspect_transitions(result, {**REQUEST, "request_id": "different"}, ["p2"])
+
+
+def test_analogy_with_a_missing_bridge_does_not_become_a_contradiction():
+    request = {**REQUEST, "propositions": [
+        {"id": "p1", "text": "In the finite model the coupled law preserves agreement."},
+        {"id": "p2", "text": "The finite-model result is sufficient to identify a physical mechanism."},
+    ], "candidate": {"id": "c1", "text": "The model omits a measured link to the physical substrate."}}
+    p1, p2 = (p["text"] for p in request["propositions"])
+    c1 = request["candidate"]["text"]
+    units = [
+        _unit("model", "observation", p1),
+        _unit("claim", "conclusion", p2, links=[
+            ("model", "evidence", "supports"), ("limit", "evidence", "undermines")],
+            missing=[{"needed": "an adequate observation discriminating physical mechanisms", "source_quote": c1}]),
+        _unit("limit", "observation", c1),
+    ]
+    units[1].update({"applicability": "limited", "sufficiency": "insufficient", "scope": "finite model"})
+    result = consult(request, lambda _: _reply(*units))
+    review, = inspect_transitions(result, request, ["p2"])["transitions"]
+    assert review["direct_conflicts"] == []
+    assert review["defeaters"][0]["basis"] == "undermining_relation"
+    assert review["gaps"][0]["source"]["proposition_id"] == "c1"
+    assert review["assessments"][0]["sufficiency"] == "insufficient"
+    assert review["assessments"][0]["scope"] == "finite model"
+    assert result["adopted"] is False
