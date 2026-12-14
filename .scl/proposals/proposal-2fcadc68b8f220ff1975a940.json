@@ -1272,6 +1272,44 @@
         "to": "model-report-scrutiny",
         "rationale": "The scrutiny boundary applies to this interaction."
       }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "owner-programme-2026-12-14",
+        "path": "design-work/product-iomr/owner-programme-2026-12-14.md",
+        "ref": "owner-programme-2026-12-14"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-decision-cites-evidence",
+        "type": "Requirement",
+        "name": "A stored decision cites evidence",
+        "description": "A stored decision SHALL include a rationale and the evidence identifiers the consumer supplied. Agreement among examiners SHALL NOT by itself create or resolve that decision. A coverage figure supplied with the examined material SHALL NOT be treated as a probability that the conclusion is true.",
+        "status": "partial",
+        "metadata": {
+          "basis": "inferred",
+          "acceptance": "A decision without a rationale or without evidence identifiers is refused. Two examiners agreeing do not create a decision. A coverage figure stored beside the decision is not reported as a probability that the conclusion is true. requirement-agreement-is-provenance and requirement-coherence-score-is-not-truth remain in force.",
+          "inference": "Inferred from the owner programme of 2026-12-14. It says a decision is justified through evidence and reasoning, that substantive disagreement is not resolved solely by majority vote, that a reasoning record keeps evidence identifiers and a decision rationale, and that coverage is work undertaken and never a probability that a definition is true. The later instruction that day says an implementation convenience is not an authoritative requirement. This record was written after a research module already existed. It governs from here. It does not claim the offset resolution required by requirement-exact-source-occurrence. requirement-agreement-is-provenance remains the authority for what agreement counts as, and requirement-coherence-score-is-not-truth remains the authority for a coherence score.",
+          "evidence": [
+            "owner-programme-2026-12-14:design-work/product-iomr/owner-programme-2026-12-14.md#solely by majority voting",
+            "owner-programme-2026-12-14:design-work/product-iomr/owner-programme-2026-12-14.md#Coverage must never be represented"
+          ],
+          "gaps": "The module written before this record stores a rationale and evidence identifiers and does not resolve a decision by vote. It does not resolve an occurrence to offsets inside a source revision, so it does not fulfil requirement-exact-source-occurrence. Coverage figures are carried as given; this requirement forbids treating them as a probability."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-decision-cites-evidence-specifies-model-report-scrutiny",
+        "type": "specifies",
+        "from": "requirement-decision-cites-evidence",
+        "to": "model-report-scrutiny",
+        "rationale": "This requirement constrains that interaction."
+      }
     }
   ],
   "base_revision": "67ab9b579b58ca991bdcec86e04f6467fec5a4e1ea73cbcffb80270ef0f1d610",

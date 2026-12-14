@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- `milcah.corpus_research`: validate an evidence packet, keep each examiner's result, and record a decision that cites evidence. Agreement is not truth. Coverage figures are not probabilities. Disagreement is not settled by vote. The governing record is the unapproved `requirement-decision-cites-evidence`. Offset resolution inside a source revision is not implemented.
+
 ### Fixed
 - A snapshot framework id is one slug, and its directory stays inside the store root.
 - Web research connects to the address it checked, and refuses shared, multicast, and embedded non-public addresses.
