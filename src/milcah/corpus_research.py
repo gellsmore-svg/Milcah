@@ -52,6 +52,9 @@ def validate_packet(packet: Mapping[str, Any]) -> dict[str, Any]:
     coverage = packet.get("coverage")
     if coverage is not None and not isinstance(coverage, Mapping):
         raise ResearchError("packet.coverage must be an object when set")
+    if packet.get("retrieval_is_not_examination") is False:
+        raise ResearchError("retrieving evidence ids is not examination")
+    occurrences = _occurrence_records(packet.get("occurrences"), evidence_ids)
     return {
         "question": question.strip(),
         "evidence_total": total,
@@ -59,7 +62,69 @@ def validate_packet(packet: Mapping[str, Any]) -> dict[str, Any]:
         "evidence_ids_complete": complete,
         "coverage": dict(coverage or {}),
         "constraints": _strings(packet.get("constraints"), "constraints"),
+        "occurrences": occurrences,
+        "retrieval_is_not_examination": True,
     }
+
+
+def _occurrence_records(occurrences: Any, evidence_ids: tuple[str, ...]) -> list[dict[str, Any]] | None:
+    """Keep source wording when the caller supplied it. Ids alone are not that wording."""
+    if occurrences is None:
+        return None
+    if not isinstance(occurrences, (list, tuple)):
+        raise ResearchError("packet.occurrences must be a list when set")
+    known = set(evidence_ids)
+    recorded = []
+    seen: list[str] = []
+    for item in occurrences:
+        if not isinstance(item, Mapping):
+            raise ResearchError("an occurrence record must be an object")
+        occurrence_id = item.get("occurrence_id")
+        surface = item.get("surface")
+        reference = item.get("reference")
+        if not isinstance(occurrence_id, str) or occurrence_id not in known:
+            raise ResearchError("occurrence record names evidence that is not in the packet")
+        if not isinstance(surface, str) or surface == "":
+            raise ResearchError("occurrence record needs the source surface")
+        if not isinstance(reference, str) or not reference.strip():
+            raise ResearchError("occurrence record needs a reference")
+        features = item.get("features")
+        if features is None:
+            features = []
+        if not isinstance(features, list) or not all(isinstance(feature, str) for feature in features):
+            raise ResearchError("occurrence features must be strings")
+        morph_raw = item.get("morph_raw")
+        if morph_raw is None:
+            morph_raw = ""
+        if not isinstance(morph_raw, str):
+            raise ResearchError("occurrence morph_raw must be a string")
+        lemma_id = item.get("lemma_id")
+        if lemma_id is not None and not isinstance(lemma_id, str):
+            raise ResearchError("occurrence lemma_id must be a string when set")
+        language = item.get("language")
+        if language is not None and not isinstance(language, str):
+            raise ResearchError("occurrence language must be a string when set")
+        source_revision = item.get("source_revision")
+        if source_revision is not None and not isinstance(source_revision, str):
+            raise ResearchError("occurrence source_revision must be a string when set")
+        recorded.append(
+            {
+                "occurrence_id": occurrence_id,
+                "reference": reference,
+                "surface": surface,
+                "morph_raw": morph_raw,
+                "features": features,
+                "lemma_id": lemma_id,
+                "language": language,
+                "source_revision": source_revision,
+            }
+        )
+        seen.append(occurrence_id)
+    if len(seen) != len(set(seen)):
+        raise ResearchError("occurrence records must be unique")
+    if set(seen) != known:
+        raise ResearchError("every named evidence id needs its source wording")
+    return recorded
 
 
 def _examiner_result(raw: Mapping[str, Any], packet: Mapping[str, Any], identity: str) -> dict[str, Any]:

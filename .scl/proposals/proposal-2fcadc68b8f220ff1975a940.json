@@ -1310,6 +1310,15 @@
         "to": "model-report-scrutiny",
         "rationale": "This requirement constrains that interaction."
       }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-decision-cites-evidence",
+      "patch": {
+        "metadata": {
+          "gaps": "The module written before this record stores a rationale and evidence identifiers and does not resolve a decision by vote. It does not resolve an occurrence to offsets inside a source revision, so it does not fulfil requirement-exact-source-occurrence. Coverage figures are carried as given; this requirement forbids treating them as a probability. A packet may now carry the source surface, reference, morphology code, and source revision for every named evidence id, and that wording is what an examiner receives. tests/test_corpus_research.py passed 6 tests. Retrieving those records is not examination. No frontier-model research case has been run."
+        }
+      }
     }
   ],
   "base_revision": "67ab9b579b58ca991bdcec86e04f6467fec5a4e1ea73cbcffb80270ef0f1d610",

@@ -55,6 +55,27 @@ def test_repeated_callable_is_not_independent_convergence():
     assert report["resolved"] is False
 
 
+def test_named_evidence_keeps_its_source_wording():
+    packet = _packet()
+    packet["occurrences"] = [
+        {"occurrence_id": "occ-1", "reference": "Gen.1.1", "surface": "בָּרָ֣א", "morph_raw": "HVqp3ms"},
+        {"occurrence_id": "occ-2", "reference": "Gen.1.3", "surface": "בָּרָ֣א"},
+    ]
+    seen = {}
+
+    def examiner(supplied):
+        seen["surfaces"] = [item["surface"] for item in supplied["occurrences"]]
+        assert supplied["retrieval_is_not_examination"] is True
+        return {"codified": "a fixture reading", "evidence_ids_cited": ["occ-1"]}
+
+    examine(packet, examiners=[examiner], identities=["agent"])
+    assert seen["surfaces"] == ["בָּרָ֣א", "בָּרָ֣א"]
+    bare = dict(packet)
+    bare["occurrences"] = [{"occurrence_id": "occ-1", "reference": "Gen.1.1", "surface": ""}]
+    with pytest.raises(ResearchError, match="source surface"):
+        examine(bare, examiners=[examiner], identities=["agent"])
+
+
 def test_meaning_without_evidence_is_rejected():
     def empty(_packet):
         return {"codified": "a meaning", "evidence_ids_cited": []}
