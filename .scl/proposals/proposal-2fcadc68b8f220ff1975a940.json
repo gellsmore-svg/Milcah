@@ -1272,6 +1272,174 @@
         "to": "model-report-scrutiny",
         "rationale": "The scrutiny boundary applies to this interaction."
       }
+    },
+    {
+      "op": "declare_source",
+      "source": {
+        "alias": "owner-programme-2026-12-14",
+        "path": "design-work/product-iomr/owner-programme-2026-12-14.md",
+        "ref": "owner-programme-2026-12-14"
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-decision-cites-evidence",
+        "type": "Requirement",
+        "name": "A stored decision cites evidence",
+        "description": "A stored decision SHALL include a rationale and the evidence identifiers the consumer supplied. Agreement among examiners SHALL NOT by itself create or resolve that decision. A coverage figure supplied with the examined material SHALL NOT be treated as a probability that the conclusion is true.",
+        "status": "partial",
+        "metadata": {
+          "basis": "inferred",
+          "acceptance": "A decision without a rationale or without evidence identifiers is refused. Two examiners agreeing do not create a decision. A coverage figure stored beside the decision is not reported as a probability that the conclusion is true. requirement-agreement-is-provenance and requirement-coherence-score-is-not-truth remain in force.",
+          "inference": "Inferred from the owner programme of 2026-12-14. It says a decision is justified through evidence and reasoning, that substantive disagreement is not resolved solely by majority vote, that a reasoning record keeps evidence identifiers and a decision rationale, and that coverage is work undertaken and never a probability that a definition is true. The later instruction that day says an implementation convenience is not an authoritative requirement. This record was written after a research module already existed. It governs from here. It does not claim the offset resolution required by requirement-exact-source-occurrence. requirement-agreement-is-provenance remains the authority for what agreement counts as, and requirement-coherence-score-is-not-truth remains the authority for a coherence score.",
+          "evidence": [
+            "owner-programme-2026-12-14:design-work/product-iomr/owner-programme-2026-12-14.md#solely by majority voting",
+            "owner-programme-2026-12-14:design-work/product-iomr/owner-programme-2026-12-14.md#Coverage must never be represented"
+          ],
+          "gaps": "The module written before this record stores a rationale and evidence identifiers and does not resolve a decision by vote. It does not resolve an occurrence to offsets inside a source revision, so it does not fulfil requirement-exact-source-occurrence. Coverage figures are carried as given; this requirement forbids treating them as a probability."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-decision-cites-evidence-specifies-model-report-scrutiny",
+        "type": "specifies",
+        "from": "requirement-decision-cites-evidence",
+        "to": "model-report-scrutiny",
+        "rationale": "This requirement constrains that interaction."
+      }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-decision-cites-evidence",
+      "patch": {
+        "metadata": {
+          "gaps": "The module written before this record stores a rationale and evidence identifiers and does not resolve a decision by vote. It does not resolve an occurrence to offsets inside a source revision, so it does not fulfil requirement-exact-source-occurrence. Coverage figures are carried as given; this requirement forbids treating them as a probability. A packet may now carry the source surface, reference, morphology code, and source revision for every named evidence id, and that wording is what an examiner receives. tests/test_corpus_research.py passed 6 tests. Retrieving those records is not examination. No frontier-model research case has been run."
+        }
+      }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-decision-cites-evidence",
+      "patch": {
+        "metadata": {
+          "gaps": "The module written before this record stores a rationale and evidence identifiers and does not resolve a decision by vote. It does not resolve an occurrence to offsets inside a source revision, so it does not fulfil requirement-exact-source-occurrence. Coverage figures are carried as given; this requirement forbids treating them as a probability. A packet may now carry the source surface, reference, morphology code, and source revision for every named evidence id, and that wording is what an examiner receives. An optional lexical id, semantic definition references, dissonant occurrence ids, and a verse-token context are kept when supplied and reach the examiner. A missing context stays missing. The context is the stored token order and records inferred false. tests/test_corpus_research.py passed 7 tests. Retrieving those records is not examination. No frontier-model research case has been run."
+        }
+      }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-exact-source-occurrence",
+      "patch": {
+        "metadata": {
+          "gaps": "Source revision is a content hash of the extracted text, not a caller-supplied repository revision. A packet may carry that hash with a verse-token position. Character offsets inside the revision are not resolved."
+        }
+      }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-decision-cites-evidence",
+      "patch": {
+        "metadata": {
+          "gaps": "The module written before this record stores a rationale and evidence identifiers and does not resolve a decision by vote. It does not resolve an occurrence to offsets inside a source revision, so it does not fulfil requirement-exact-source-occurrence. Coverage figures are carried as given; this requirement forbids treating them as a probability. A packet may now carry the source surface, reference, morphology code, and source revision for every named evidence id, and that wording is what an examiner receives. An optional lexical id, semantic definition references, dissonant occurrence ids, and a verse-token context are kept when supplied and reach the examiner. A missing context stays missing. The context is the stored token order and records inferred false. tests/test_corpus_research.py passed 7 tests. Retrieving those records is not examination. An examiner's examined_occurrence_ids list is the examination. evidence_ids_cited does not fill that list. A group reason without occurrence ids is refused. tests/test_corpus_research.py passed 8 tests. The executing Grok session examined the three ברא head packets through this contract and proposed no meaning. A separate model API was not called."
+        }
+      }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-exact-source-occurrence",
+      "patch": {
+        "metadata": {
+          "gaps": "Source revision is a content hash of the extracted text, not a caller-supplied repository revision. A packet may carry that hash with a verse-token position. Character offsets inside the revision are not resolved. The 2026-12-16 examination used verse-token position and a three-token window. Character offsets inside the revision are not resolved."
+        }
+      }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-decision-cites-evidence",
+      "patch": {
+        "metadata": {
+          "gaps": "The module written before this record stores a rationale and evidence identifiers and does not resolve a decision by vote. It does not resolve an occurrence to offsets inside a source revision, so it does not fulfil requirement-exact-source-occurrence. Coverage figures are carried as given; this requirement forbids treating them as a probability. A packet may now carry the source surface, reference, morphology code, and source revision for every named evidence id, and that wording is what an examiner receives. An optional lexical id, semantic definition references, dissonant occurrence ids, and a verse-token context are kept when supplied and reach the examiner. A missing context stays missing. The context is the stored token order and records inferred false. tests/test_corpus_research.py passed 7 tests. Retrieving those records is not examination. An examiner's examined_occurrence_ids list is the examination. evidence_ids_cited does not fill that list. A group reason without occurrence ids is refused. tests/test_corpus_research.py passed 8 tests. The executing Grok session examined the three ברא head packets through this contract and proposed no meaning. A separate model API was not called. A stored decision records examined_occurrence_ids separately from evidence_ids_cited. Omitting the list leaves examination_was_stated false. A group reason without occurrence ids is refused. tests/test_corpus_research.py passed 9 tests. The same session stored decision:786b7e52feef0e244b85, decision:1ff07ab2a7b8d75dcd6c, and decision:6f53b9f77ee3b60c7cfe after reading full verses, and proposed no meaning. A separate model API was not called."
+        }
+      }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-exact-source-occurrence",
+      "patch": {
+        "metadata": {
+          "gaps": "Source revision is a content hash of the extracted text, not a caller-supplied repository revision. A packet may carry that hash with a verse-token position. Character offsets inside the revision are not resolved. The 2026-12-16 examination used verse-token position and a three-token window. Character offsets inside the revision are not resolved. verse_wording returns every stored token of the named occurrence's sequence. Character offsets inside the revision are not resolved."
+        }
+      }
+    },
+    {
+      "op": "capture_source",
+      "source": {
+        "alias": "milcah-grouped-examination",
+        "path": "design-work/product-iomr/owner-semantic-research-2026-12-16.md",
+        "ref": "2026-12-16"
+      },
+      "content": "# Owner direction: grouped examination and scrutiny outcomes\n\nThis note records owner direction given with the Round 2 semantic research mandate on 2026-12-16. It does not approve an IOMR proposal.\n\n## grouping\n\nGrouped research is legitimate. An occurrence must not be described as substantively examined merely because it belongs to a mechanically generated group. Where examination of a shared pattern warrants a conclusion about several occurrences, preserve the exact occurrence identities, the common evidence, the grouping rationale, the limits of the inference, and any known exceptions.\n\n## outcomes\n\nDistinguish evidence examination, perceived relationships, inference, substantiation, insufficient warrant, counterexample, contradiction, and explicit dissonance. Do not introduce an approval stage between these activities. Do not request or store private model chain-of-thought.\n"
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-pattern-is-not-direct-reading",
+        "type": "Requirement",
+        "name": "A shared pattern is not reported as direct reading",
+        "description": "Milcah SHALL record whether each examined occurrence was read directly or is covered by a shared pattern. A shared pattern SHALL carry the occurrences it covers, the pattern, the rationale, its limits, at least one member of the pattern read directly, and any known exceptions. Milcah SHALL count the two separately and SHALL NOT count an exception as covered.",
+        "status": "partial",
+        "metadata": {
+          "basis": "stated",
+          "inference": "The owner stated what a grouped conclusion must preserve. The two modes and their field names are the agent's realisation. This proposal is not approval.",
+          "evidence": [
+            "milcah-grouped-examination:knowledge/sources/milcah-grouped-examination.md#L7-L7"
+          ],
+          "gaps": "Milcah checks that the grounds are present and consistent. It does not judge whether the pattern is a good one. A decision recorded before this states no mode.",
+          "acceptance": "A pattern without limits, or without a directly read occurrence, is refused. An occurrence cannot be covered twice, and an exception cannot also be covered. The count of direct readings does not include pattern members."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-pattern-is-not-direct-reading-specifies-model-report-scrutiny",
+        "type": "specifies",
+        "from": "requirement-pattern-is-not-direct-reading",
+        "to": "model-report-scrutiny",
+        "rationale": "Reporting scrutiny is the interaction that states how evidence was covered."
+      }
+    },
+    {
+      "op": "add_record",
+      "record": {
+        "id": "requirement-finding-keeps-opposing-evidence",
+        "type": "Requirement",
+        "name": "A finding keeps the evidence against it",
+        "description": "Milcah SHALL record each finding with its kind, its standing, and the evidence for and against it. A finding with opposing evidence SHALL NOT be recorded as substantiated. A substantiated finding SHALL state its warrant. A finding's standing SHALL NOT be presented as truth.",
+        "status": "partial",
+        "metadata": {
+          "basis": "stated",
+          "inference": "The owner listed the outcomes to keep distinct. The rule that opposing evidence rules out 'substantiated' is the agent's inference from that list.",
+          "evidence": [
+            "milcah-grouped-examination:knowledge/sources/milcah-grouped-examination.md#L11-L11"
+          ],
+          "gaps": "The consumer supplies the standing. Milcah refuses an inconsistent one and does not compute it. First exercised by Ed on a three-verb Hebrew case.",
+          "acceptance": "A finding marked substantiated with opposing evidence is refused. A finding marked contradicted or dissonant without opposing evidence is refused. A finding citing evidence outside the packet is refused."
+        }
+      }
+    },
+    {
+      "op": "add_relationship",
+      "relationship": {
+        "id": "requirement-finding-keeps-opposing-evidence-specifies-model-report-scrutiny",
+        "type": "specifies",
+        "from": "requirement-finding-keeps-opposing-evidence",
+        "to": "model-report-scrutiny",
+        "rationale": "Reporting scrutiny is the interaction that states what a finding rests on."
+      }
     }
   ],
   "base_revision": "67ab9b579b58ca991bdcec86e04f6467fec5a4e1ea73cbcffb80270ef0f1d610",

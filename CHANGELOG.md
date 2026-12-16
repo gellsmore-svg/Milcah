@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- `milcah.corpus_research`: validate an evidence packet, keep each examiner's result, and record a decision that cites evidence. Agreement is not truth. Coverage figures are not probabilities. Disagreement is not settled by vote. When occurrence records are supplied, every named evidence id keeps its source surface and reference, and those records reach the examiner. An optional lexical id, semantic definition references, dissonant occurrence ids, and a verse-token context are kept when the caller supplies them and reach the examiner. A missing context stays missing. The context records `inferred` false. An occurrence is examined only when the examiner lists its id. A citation does not fill that list. A group reason without occurrence ids is refused. A stored decision keeps the same distinction: `examined_occurrence_ids` is empty and `examination_was_stated` is false until the caller supplies the list, and a group reason still requires those ids. Retrieving the packet is not examination. The governing record is the unapproved `requirement-decision-cites-evidence`. Offset resolution inside a source revision is not implemented.
+
 ### Fixed
 - A snapshot framework id is one slug, and its directory stays inside the store root.
 - Web research connects to the address it checked, and refuses shared, multicast, and embedded non-public addresses.
