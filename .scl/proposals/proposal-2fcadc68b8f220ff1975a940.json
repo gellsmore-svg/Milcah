@@ -1355,6 +1355,24 @@
           "gaps": "Source revision is a content hash of the extracted text, not a caller-supplied repository revision. A packet may carry that hash with a verse-token position. Character offsets inside the revision are not resolved. The 2026-12-16 examination used verse-token position and a three-token window. Character offsets inside the revision are not resolved."
         }
       }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-decision-cites-evidence",
+      "patch": {
+        "metadata": {
+          "gaps": "The module written before this record stores a rationale and evidence identifiers and does not resolve a decision by vote. It does not resolve an occurrence to offsets inside a source revision, so it does not fulfil requirement-exact-source-occurrence. Coverage figures are carried as given; this requirement forbids treating them as a probability. A packet may now carry the source surface, reference, morphology code, and source revision for every named evidence id, and that wording is what an examiner receives. An optional lexical id, semantic definition references, dissonant occurrence ids, and a verse-token context are kept when supplied and reach the examiner. A missing context stays missing. The context is the stored token order and records inferred false. tests/test_corpus_research.py passed 7 tests. Retrieving those records is not examination. An examiner's examined_occurrence_ids list is the examination. evidence_ids_cited does not fill that list. A group reason without occurrence ids is refused. tests/test_corpus_research.py passed 8 tests. The executing Grok session examined the three ברא head packets through this contract and proposed no meaning. A separate model API was not called. A stored decision records examined_occurrence_ids separately from evidence_ids_cited. Omitting the list leaves examination_was_stated false. A group reason without occurrence ids is refused. tests/test_corpus_research.py passed 9 tests. The same session stored decision:786b7e52feef0e244b85, decision:1ff07ab2a7b8d75dcd6c, and decision:6f53b9f77ee3b60c7cfe after reading full verses, and proposed no meaning. A separate model API was not called."
+        }
+      }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-exact-source-occurrence",
+      "patch": {
+        "metadata": {
+          "gaps": "Source revision is a content hash of the extracted text, not a caller-supplied repository revision. A packet may carry that hash with a verse-token position. Character offsets inside the revision are not resolved. The 2026-12-16 examination used verse-token position and a three-token window. Character offsets inside the revision are not resolved. verse_wording returns every stored token of the named occurrence's sequence. Character offsets inside the revision are not resolved."
+        }
+      }
     }
   ],
   "base_revision": "67ab9b579b58ca991bdcec86e04f6467fec5a4e1ea73cbcffb80270ef0f1d610",

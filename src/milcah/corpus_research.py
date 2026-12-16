@@ -304,8 +304,13 @@ def record_decision(
     unresolved: Sequence[str] = (),
     rejected: Sequence[str] = (),
     counterexamples: Sequence[str] = (),
+    examined_occurrence_ids: Sequence[str] | None = None,
+    examination_group: str | None = None,
 ) -> dict[str, Any]:
-    """Record an explicit decision. The caller supplies the rationale."""
+    """Record an explicit decision. The caller supplies the rationale.
+
+    Citing an evidence id does not record that the occurrence was examined.
+    """
     checked = validate_packet(packet)
     if not isinstance(authority, str) or not authority.strip():
         raise ResearchError("authority must be a non-empty string")
@@ -314,17 +319,52 @@ def record_decision(
     if codified is not None and (not isinstance(codified, str) or not codified.strip()):
         raise ResearchError("codified text must be a non-empty string when set")
     cited = _strings(evidence_ids_cited, "evidence_ids_cited")
+    known = set(checked["evidence_ids"])
     if codified and checked["evidence_total"] and not cited:
         raise ResearchError("a codified decision must cite evidence")
-    unknown = [item for item in cited if item not in set(checked["evidence_ids"])]
+    unknown = [item for item in cited if item not in known]
     if unknown:
         raise ResearchError("decision cited evidence that is not in the packet")
+    if examined_occurrence_ids is None:
+        examined: tuple[str, ...] = ()
+        stated = False
+    else:
+        examined = _strings(examined_occurrence_ids, "examined_occurrence_ids") if examined_occurrence_ids else ()
+        if len(examined) != len(set(examined)):
+            raise ResearchError("examined occurrence ids must be unique")
+        outside = [item for item in examined if item not in known]
+        if outside:
+            raise ResearchError("decision examined an occurrence that is not in the packet")
+        stated = True
+    if examination_group is None:
+        reason = None
+    elif not isinstance(examination_group, str) or not examination_group.strip():
+        raise ResearchError("examination group needs a reason")
+    elif not examined:
+        raise ResearchError("examination group needs the occurrences it covers")
+    else:
+        reason = examination_group.strip()
+    unexamined_ids = None
+    if stated and checked["evidence_ids_complete"]:
+        examined_known = set(examined)
+        unexamined_ids = [item for item in checked["evidence_ids"] if item not in examined_known]
     return {
         "question": checked["question"],
         "authority": authority.strip(),
         "rationale": rationale.strip(),
         "codified": None if codified is None else codified.strip(),
         "evidence_ids_cited": cited,
+        "examined_occurrence_ids": list(examined),
+        "examination_was_stated": stated,
+        "examination_group": reason,
+        "unexamined_occurrence_ids": unexamined_ids,
+        "examination_coverage": {
+            "retrieved": checked["evidence_total"],
+            "examined": len(examined) if stated else 0,
+            "unexamined": checked["evidence_total"] - (len(examined) if stated else 0),
+            "coverage_is_not_probability": True,
+        },
+        "citation_is_not_examination": True,
         "unresolved": _strings(unresolved, "unresolved"),
         "rejected": _strings(rejected, "rejected"),
         "counterexamples": _strings(counterexamples, "counterexamples"),

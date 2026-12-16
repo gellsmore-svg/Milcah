@@ -176,3 +176,49 @@ def test_decision_record_requires_a_rationale_and_does_not_vote():
     assert record["established_truth"] is False
     assert record["resolution_by_vote"] is False
     assert record["unresolved"] == ("occ-2",)
+    assert record["examination_was_stated"] is False
+    assert record["examined_occurrence_ids"] == []
+    assert record["citation_is_not_examination"] is True
+    assert record["coverage"]["examined"] == 2
+    assert record["examination_coverage"]["examined"] == 0
+    assert record["examination_coverage"]["unexamined"] == 2
+    assert record["unexamined_occurrence_ids"] is None
+
+
+def test_a_stored_decision_examines_only_the_ids_it_lists():
+    record = record_decision(
+        _packet(),
+        authority="researcher",
+        rationale="The first occurrence was read. The second was not.",
+        codified=None,
+        evidence_ids_cited=["occ-1"],
+        examined_occurrence_ids=["occ-1"],
+        examination_group="the named occurrence was read",
+    )
+    assert record["examination_was_stated"] is True
+    assert record["examined_occurrence_ids"] == ["occ-1"]
+    assert record["unexamined_occurrence_ids"] == ["occ-2"]
+    assert record["examination_coverage"]["examined"] == 1
+    assert record["examination_coverage"]["coverage_is_not_probability"] is True
+    assert record["codified"] is None
+    assert record["established_truth"] is False
+
+    with pytest.raises(ResearchError, match="not in the packet"):
+        record_decision(
+            _packet(),
+            authority="researcher",
+            rationale="an id outside the packet",
+            codified=None,
+            evidence_ids_cited=[],
+            examined_occurrence_ids=["occ-missing"],
+        )
+    with pytest.raises(ResearchError, match="needs the occurrences"):
+        record_decision(
+            _packet(),
+            authority="researcher",
+            rationale="a group without occurrences",
+            codified=None,
+            evidence_ids_cited=[],
+            examined_occurrence_ids=[],
+            examination_group="a label with no occurrences",
+        )
