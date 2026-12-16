@@ -10,6 +10,19 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
+# How an occurrence came to be covered. A shared pattern is a real examination of
+# the pattern and an inference about its members, so it is never reported as
+# though each member had been read.
+EXAMINATION_MODES = ("direct", "shared_pattern")
+FINDING_KINDS = ("observation", "perception", "inference")
+FINDING_STANDINGS = (
+    "substantiated",
+    "insufficient_warrant",
+    "contradicted",
+    "dissonant",
+    "open",
+)
+
 Examiner = Callable[[Mapping[str, Any]], Mapping[str, Any]]
 
 
@@ -185,6 +198,115 @@ def _occurrence_context(value: Any) -> dict[str, Any]:
     return record
 
 
+def _examinations(value: Any, known: set[str], who: str) -> list[dict[str, Any]]:
+    """Say how each occurrence was covered, and what a grouped claim rests on."""
+    if value is None:
+        return []
+    if not isinstance(value, (list, tuple)):
+        raise ResearchError(f"{who} examinations must be a list")
+    records = []
+    covered: set[str] = set()
+    for item in value:
+        if not isinstance(item, Mapping):
+            raise ResearchError(f"{who} examination must be an object")
+        mode = item.get("mode")
+        if mode not in EXAMINATION_MODES:
+            raise ResearchError(f"{who} examination mode must be one of: {', '.join(EXAMINATION_MODES)}")
+        ids = _strings(item.get("occurrence_ids"), "examination occurrence_ids")
+        if not ids:
+            raise ResearchError(f"{who} examination needs the occurrences it covers")
+        if len(ids) != len(set(ids)) or covered & set(ids):
+            raise ResearchError(f"{who} covers an occurrence more than once")
+        if set(ids) - known:
+            raise ResearchError(f"{who} examined an occurrence that is not in the packet")
+        covered |= set(ids)
+        record: dict[str, Any] = {"mode": mode, "occurrence_ids": list(ids)}
+        if mode == "shared_pattern":
+            for field in ("pattern", "rationale", "limits"):
+                text = item.get(field)
+                if not isinstance(text, str) or not text.strip():
+                    raise ResearchError(f"{who} shared pattern needs its {field}")
+                record[field] = text.strip()
+            read = _strings(item.get("read_directly"), "read_directly")
+            if not read:
+                raise ResearchError(f"{who} shared pattern needs at least one occurrence read directly")
+            if set(read) - known:
+                raise ResearchError(f"{who} read an occurrence that is not in the packet")
+            exceptions = _strings(item.get("exceptions"), "exceptions")
+            if set(exceptions) - known:
+                raise ResearchError(f"{who} names an exception that is not in the packet")
+            if set(exceptions) & set(ids):
+                raise ResearchError(f"{who} covers an occurrence it also calls an exception")
+            record["read_directly"] = list(read)
+            record["exceptions"] = list(exceptions)
+        records.append(record)
+    direct = {i for record in records if record["mode"] == "direct" for i in record["occurrence_ids"]}
+    for record in records:
+        if set(record.get("read_directly", ())) - direct:
+            raise ResearchError(f"{who} shared pattern names a reading that is not a direct examination")
+    return records
+
+
+def _findings(value: Any, known: set[str], who: str) -> list[dict[str, Any]]:
+    """Keep each claim beside what bears on it, for and against."""
+    if value is None:
+        return []
+    if not isinstance(value, (list, tuple)):
+        raise ResearchError(f"{who} findings must be a list")
+    records = []
+    for item in value:
+        if not isinstance(item, Mapping):
+            raise ResearchError(f"{who} finding must be an object")
+        claim = item.get("claim")
+        if not isinstance(claim, str) or not claim.strip():
+            raise ResearchError(f"{who} finding needs a claim")
+        kind = item.get("kind")
+        if kind not in FINDING_KINDS:
+            raise ResearchError(f"{who} finding kind must be one of: {', '.join(FINDING_KINDS)}")
+        standing = item.get("standing")
+        if standing not in FINDING_STANDINGS:
+            raise ResearchError(f"{who} finding standing must be one of: {', '.join(FINDING_STANDINGS)}")
+        supporting = _strings(item.get("supporting"), "supporting")
+        opposing = _strings(item.get("opposing"), "opposing")
+        if (set(supporting) | set(opposing)) - known:
+            raise ResearchError(f"{who} finding names evidence that is not in the packet")
+        warrant = item.get("warrant")
+        warrant = warrant.strip() if isinstance(warrant, str) else ""
+        if standing == "substantiated" and not (supporting and warrant):
+            raise ResearchError(f"{who} substantiated finding needs supporting evidence and a warrant")
+        if standing in {"contradicted", "dissonant"} and not opposing:
+            raise ResearchError(f"{who} {standing} finding needs the evidence against it")
+        if standing == "substantiated" and opposing:
+            raise ResearchError(f"{who} finding has opposing evidence; record it as dissonant or contradicted")
+        records.append(
+            {
+                "claim": claim.strip(),
+                "kind": kind,
+                "standing": standing,
+                "supporting": list(supporting),
+                "opposing": list(opposing),
+                "warrant": warrant,
+                "alternative": str(item.get("alternative") or "").strip(),
+                "standing_is_not_truth": True,
+            }
+        )
+    return records
+
+
+def coverage_by_mode(examinations: Sequence[Mapping[str, Any]], total: int) -> dict[str, Any]:
+    """Count direct readings apart from members covered by a pattern."""
+    counts = {mode: 0 for mode in EXAMINATION_MODES}
+    for record in examinations:
+        counts[record["mode"]] += len(record["occurrence_ids"])
+    return {
+        "total": total,
+        "direct": counts["direct"],
+        "shared_pattern": counts["shared_pattern"],
+        "unexamined": total - sum(counts.values()),
+        "coverage_is_not_probability": True,
+    }
+
+
 def _examiner_result(raw: Mapping[str, Any], packet: Mapping[str, Any], identity: str) -> dict[str, Any]:
     if not isinstance(raw, Mapping):
         raise ResearchError(f"examiner {identity} returned a non-object")
@@ -219,7 +341,21 @@ def _examiner_result(raw: Mapping[str, Any], packet: Mapping[str, Any], identity
         raise ResearchError(f"examiner {identity} named a group without the occurrences it covers")
     else:
         reason = group.strip()
+    examinations = _examinations(raw.get("examinations"), known, f"examiner {identity}")
+    if examinations:
+        listed = [item for record in examinations for item in record["occurrence_ids"]]
+        if stated and set(listed) != set(examined):
+            raise ResearchError(f"examiner {identity} lists different occurrences in its examinations")
+        examined, stated = tuple(listed), True
+    extra: dict[str, Any] = {}
+    if examinations:
+        extra["examinations"] = examinations
+        extra["examination_modes"] = coverage_by_mode(examinations, packet["evidence_total"])
+    findings = _findings(raw.get("findings"), known, f"examiner {identity}")
+    if findings:
+        extra["findings"] = findings
     return {
+        **extra,
         "identity": identity,
         "codified": None if codified is None else codified.strip(),
         "rationale": "" if raw.get("rationale") is None else str(raw.get("rationale")).strip(),
@@ -306,10 +442,17 @@ def record_decision(
     counterexamples: Sequence[str] = (),
     examined_occurrence_ids: Sequence[str] | None = None,
     examination_group: str | None = None,
+    examinations: Sequence[Mapping[str, Any]] | None = None,
+    findings: Sequence[Mapping[str, Any]] | None = None,
+    methodology: str | None = None,
+    semantic_revision_ids: Sequence[str] = (),
 ) -> dict[str, Any]:
     """Record an explicit decision. The caller supplies the rationale.
 
     Citing an evidence id does not record that the occurrence was examined.
+    ``examinations`` says whether each occurrence was read or is covered by a
+    pattern. ``semantic_revision_ids`` names the exact articulations this
+    decision was reached against; they are the consumer's opaque references.
     """
     checked = validate_packet(packet)
     if not isinstance(authority, str) or not authority.strip():
@@ -336,6 +479,26 @@ def record_decision(
         if outside:
             raise ResearchError("decision examined an occurrence that is not in the packet")
         stated = True
+    modes = _examinations(examinations, known, "decision")
+    if modes:
+        listed = [item for record in modes for item in record["occurrence_ids"]]
+        if stated and set(listed) != set(examined):
+            raise ResearchError("decision lists different occurrences in its examinations")
+        examined, stated = tuple(listed), True
+    extra: dict[str, Any] = {}
+    if modes:
+        extra["examinations"] = modes
+        extra["examination_modes"] = coverage_by_mode(modes, checked["evidence_total"])
+    judged = _findings(findings, known, "decision")
+    if judged:
+        extra["findings"] = judged
+    if methodology is not None:
+        if not isinstance(methodology, str) or not methodology.strip():
+            raise ResearchError("methodology must be a non-empty string when set")
+        extra["methodology"] = methodology.strip()
+    revisions = _strings(semantic_revision_ids, "semantic_revision_ids")
+    if revisions:
+        extra["semantic_revision_ids"] = list(revisions)
     if examination_group is None:
         reason = None
     elif not isinstance(examination_group, str) or not examination_group.strip():
@@ -349,6 +512,7 @@ def record_decision(
         examined_known = set(examined)
         unexamined_ids = [item for item in checked["evidence_ids"] if item not in examined_known]
     return {
+        **extra,
         "question": checked["question"],
         "authority": authority.strip(),
         "rationale": rationale.strip(),

@@ -222,3 +222,102 @@ def test_a_stored_decision_examines_only_the_ids_it_lists():
             examined_occurrence_ids=[],
             examination_group="a label with no occurrences",
         )
+
+
+def _wide_packet():
+    ids = [f"occ-{number}" for number in range(1, 6)]
+    return {**_packet(), "evidence_total": 5, "evidence_ids": ids}
+
+
+def _pattern(**changes):
+    return {
+        "mode": "shared_pattern",
+        "occurrence_ids": ["occ-2", "occ-3"],
+        "pattern": "the same fixed phrase",
+        "rationale": "the phrase is word for word the same",
+        "limits": "says nothing about the phrase's own context in each place",
+        "read_directly": ["occ-1"],
+        "exceptions": ["occ-4"],
+        **changes,
+    }
+
+
+def _decide(**changes):
+    values = {
+        "authority": "examiner-a",
+        "rationale": "read and compared",
+        "codified": None,
+        "evidence_ids_cited": ["occ-1"],
+        **changes,
+    }
+    return record_decision(_wide_packet(), **values)
+
+
+def test_a_pattern_is_not_counted_as_direct_reading():
+    decision = _decide(
+        examinations=[{"mode": "direct", "occurrence_ids": ["occ-1"]}, _pattern()]
+    )
+    assert decision["examination_modes"] == {
+        "total": 5,
+        "direct": 1,
+        "shared_pattern": 2,
+        "unexamined": 2,
+        "coverage_is_not_probability": True,
+    }
+    assert decision["unexamined_occurrence_ids"] == ["occ-4", "occ-5"]
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"limits": ""}, "needs its limits"),
+        ({"read_directly": []}, "read directly"),
+        ({"read_directly": ["occ-5"]}, "not a direct examination"),
+        ({"exceptions": ["occ-2"]}, "also calls an exception"),
+        ({"occurrence_ids": ["occ-1"]}, "more than once"),
+        ({"occurrence_ids": ["occ-9"]}, "not in the packet"),
+    ],
+)
+def test_a_pattern_without_its_grounds_is_refused(changes, message):
+    with pytest.raises(ResearchError, match=message):
+        _decide(examinations=[{"mode": "direct", "occurrence_ids": ["occ-1"]}, _pattern(**changes)])
+
+
+def test_a_finding_keeps_the_evidence_against_it():
+    finding = {
+        "claim": "the phrase always names the place",
+        "kind": "inference",
+        "standing": "dissonant",
+        "supporting": ["occ-1"],
+        "opposing": ["occ-4"],
+        "warrant": "occ-1 names it outright",
+    }
+    decision = _decide(findings=[finding], semantic_revision_ids=["lexicon:one:abc"], methodology="m1")
+    assert decision["findings"][0]["opposing"] == ["occ-4"]
+    assert decision["semantic_revision_ids"] == ["lexicon:one:abc"]
+    with pytest.raises(ResearchError, match="opposing evidence"):
+        _decide(findings=[{**finding, "standing": "substantiated"}])
+    with pytest.raises(ResearchError, match="needs the evidence against it"):
+        _decide(findings=[{**finding, "opposing": []}])
+    with pytest.raises(ResearchError, match="warrant"):
+        _decide(findings=[{**finding, "standing": "substantiated", "opposing": [], "warrant": ""}])
+
+
+def test_an_examiner_result_carries_modes_and_findings():
+    def examiner(_packet):
+        return {
+            "codified": None,
+            "evidence_ids_cited": [],
+            "examinations": [{"mode": "direct", "occurrence_ids": ["occ-1", "occ-5"]}],
+            "findings": [{"claim": "unclear", "kind": "perception", "standing": "open"}],
+        }
+
+    report = examine(_wide_packet(), [examiner], ["examiner-a"])
+    assert report["examined_occurrence_ids"] == ["occ-1", "occ-5"]
+    assert report["examiners"][0]["examination_modes"]["unexamined"] == 3
+    assert report["examiners"][0]["findings"][0]["standing"] == "open"
+
+
+def test_an_earlier_decision_shape_is_unchanged():
+    decision = _decide(examined_occurrence_ids=["occ-1"])
+    assert not {"examinations", "findings", "methodology", "semantic_revision_ids"} & set(decision)
