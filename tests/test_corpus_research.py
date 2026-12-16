@@ -106,6 +106,46 @@ def test_verse_context_reaches_the_examiner():
     assert seen["definitions"][0]["definition_id"] == "def:fixture"
 
 
+def test_citing_evidence_does_not_count_as_examination():
+    packet = _packet()
+
+    def citer(_packet):
+        return {"codified": None, "evidence_ids_cited": ["occ-1"], "rationale": "named in the result only"}
+
+    report = examine(packet, examiners=[citer], identities=["citer"])
+    assert report["examiners"][0]["evidence_ids_cited"] == ("occ-1",)
+    assert report["examiners"][0]["examination_was_stated"] is False
+    assert report["examined_occurrence_ids"] == []
+    assert report["examination_coverage"]["examined"] == 0
+    assert report["examination_coverage"]["unexamined"] == packet["evidence_total"]
+    assert report["citation_is_not_examination"] is True
+
+    def reader(_packet):
+        return {
+            "codified": None,
+            "examined_occurrence_ids": ["occ-1"],
+            "examination_group": "one occurrence was read; the other stays unexamined",
+        }
+
+    read = examine(packet, examiners=[reader], identities=["reader"])
+    assert read["examined_occurrence_ids"] == ["occ-1"]
+    assert read["unexamined_occurrence_ids"] == ["occ-2"]
+    assert read["examination_coverage"]["examined"] == 1
+    assert read["examiners"][0]["examination_group"].startswith("one occurrence")
+
+    def missing(_packet):
+        return {"codified": None, "examined_occurrence_ids": ["occ-missing"]}
+
+    with pytest.raises(ResearchError, match="not in the packet"):
+        examine(packet, examiners=[missing], identities=["missing"])
+
+    def grouped(_packet):
+        return {"codified": None, "examination_group": "a label with no occurrences"}
+
+    with pytest.raises(ResearchError, match="without the occurrences"):
+        examine(packet, examiners=[grouped], identities=["grouped"])
+
+
 def test_meaning_without_evidence_is_rejected():
     def empty(_packet):
         return {"codified": "a meaning", "evidence_ids_cited": []}

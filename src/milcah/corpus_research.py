@@ -200,11 +200,33 @@ def _examiner_result(raw: Mapping[str, Any], packet: Mapping[str, Any], identity
         raise ResearchError(f"examiner {identity} cited evidence that is not in the packet")
     if codified and packet["evidence_total"] and not cited:
         raise ResearchError(f"examiner {identity} stated a meaning without citing evidence")
+    if "examined_occurrence_ids" not in raw:
+        examined: tuple[str, ...] = ()
+        stated = False
+    else:
+        supplied = raw.get("examined_occurrence_ids")
+        examined = _strings(supplied, "examined_occurrence_ids") if supplied else ()
+        outside = [item for item in examined if item not in known]
+        if outside:
+            raise ResearchError(f"examiner {identity} examined an occurrence that is not in the packet")
+        stated = True
+    group = raw.get("examination_group")
+    if group is None:
+        reason = None
+    elif not isinstance(group, str) or not group.strip():
+        raise ResearchError(f"examiner {identity} examination group needs a reason")
+    elif not examined:
+        raise ResearchError(f"examiner {identity} named a group without the occurrences it covers")
+    else:
+        reason = group.strip()
     return {
         "identity": identity,
         "codified": None if codified is None else codified.strip(),
         "rationale": "" if raw.get("rationale") is None else str(raw.get("rationale")).strip(),
         "evidence_ids_cited": cited,
+        "examined_occurrence_ids": list(examined),
+        "examination_was_stated": stated,
+        "examination_group": reason,
         "counterexamples": _strings(raw.get("counterexamples"), "counterexamples"),
         "unresolved": _strings(raw.get("unresolved"), "unresolved"),
         "assumptions": _strings(raw.get("assumptions"), "assumptions"),
@@ -238,13 +260,26 @@ def examine(
     distinct = sorted(set(codified))
     disagree = len(distinct) > 1
     repeated_callable = len(examiners) != len(set(map(id, examiners)))
+    examined = sorted({item for row in results for item in row["examined_occurrence_ids"]})
+    total = checked["evidence_total"]
+    listed = checked["evidence_ids"]
+    unexamined_ids = [item for item in listed if item not in set(examined)] if checked["evidence_ids_complete"] else None
     return {
         "question": checked["question"],
-        "evidence_total": checked["evidence_total"],
+        "evidence_total": total,
         "evidence_ids_complete": checked["evidence_ids_complete"],
         "coverage": checked["coverage"],
         "coverage_is_not_probability": True,
         "examiners": results,
+        "examined_occurrence_ids": examined,
+        "unexamined_occurrence_ids": unexamined_ids,
+        "examination_coverage": {
+            "retrieved": total,
+            "examined": len(examined),
+            "unexamined": total - len(examined),
+            "coverage_is_not_probability": True,
+        },
+        "citation_is_not_examination": True,
         "distinct_codified": distinct,
         "disagreement": disagree,
         "agreement_is_not_truth": True,
