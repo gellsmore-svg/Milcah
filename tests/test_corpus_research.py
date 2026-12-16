@@ -76,6 +76,36 @@ def test_named_evidence_keeps_its_source_wording():
         examine(bare, examiners=[examiner], identities=["agent"])
 
 
+def test_verse_context_reaches_the_examiner():
+    packet = _packet()
+    packet["lexical_id"] = "lex:hbo:1254a"
+    packet["semantic_definitions"] = [{"definition_id": "def:fixture", "wording_available": False}]
+    packet["dissonant_occurrence_ids"] = []
+    packet["occurrences"] = [
+        {
+            "occurrence_id": "occ-1",
+            "reference": "Gen.1.1",
+            "surface": "בָּרָ֣א",
+            "context": {"available": True, "before": ["בְּרֵאשִׁ֖ית"], "after": ["אֱלֹהִ֑ים"], "position": 1, "verse_length": 3},
+        },
+        {"occurrence_id": "occ-2", "reference": "Gen.1.3", "surface": "בָּרָ֣א"},
+    ]
+    seen = {}
+
+    def examiner(supplied):
+        seen["lexical_id"] = supplied["lexical_id"]
+        seen["before"] = supplied["occurrences"][0]["context"]["before"]
+        seen["definitions"] = supplied["semantic_definitions"]
+        assert supplied["occurrences"][1].get("context") is None
+        assert supplied["dissonant_occurrence_ids"] == []
+        return {"codified": None}
+
+    examine(packet, examiners=[examiner], identities=["agent"])
+    assert seen["lexical_id"] == "lex:hbo:1254a"
+    assert seen["before"] == ["בְּרֵאשִׁ֖ית"]
+    assert seen["definitions"][0]["definition_id"] == "def:fixture"
+
+
 def test_meaning_without_evidence_is_rejected():
     def empty(_packet):
         return {"codified": "a meaning", "evidence_ids_cited": []}

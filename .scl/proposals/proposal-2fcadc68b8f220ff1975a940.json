@@ -1319,6 +1319,24 @@
           "gaps": "The module written before this record stores a rationale and evidence identifiers and does not resolve a decision by vote. It does not resolve an occurrence to offsets inside a source revision, so it does not fulfil requirement-exact-source-occurrence. Coverage figures are carried as given; this requirement forbids treating them as a probability. A packet may now carry the source surface, reference, morphology code, and source revision for every named evidence id, and that wording is what an examiner receives. tests/test_corpus_research.py passed 6 tests. Retrieving those records is not examination. No frontier-model research case has been run."
         }
       }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-decision-cites-evidence",
+      "patch": {
+        "metadata": {
+          "gaps": "The module written before this record stores a rationale and evidence identifiers and does not resolve a decision by vote. It does not resolve an occurrence to offsets inside a source revision, so it does not fulfil requirement-exact-source-occurrence. Coverage figures are carried as given; this requirement forbids treating them as a probability. A packet may now carry the source surface, reference, morphology code, and source revision for every named evidence id, and that wording is what an examiner receives. An optional lexical id, semantic definition references, dissonant occurrence ids, and a verse-token context are kept when supplied and reach the examiner. A missing context stays missing. The context is the stored token order and records inferred false. tests/test_corpus_research.py passed 7 tests. Retrieving those records is not examination. No frontier-model research case has been run."
+        }
+      }
+    },
+    {
+      "op": "update_record",
+      "id": "requirement-exact-source-occurrence",
+      "patch": {
+        "metadata": {
+          "gaps": "Source revision is a content hash of the extracted text, not a caller-supplied repository revision. A packet may carry that hash with a verse-token position. Character offsets inside the revision are not resolved."
+        }
+      }
     }
   ],
   "base_revision": "67ab9b579b58ca991bdcec86e04f6467fec5a4e1ea73cbcffb80270ef0f1d610",

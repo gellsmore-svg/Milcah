@@ -55,7 +55,7 @@ def validate_packet(packet: Mapping[str, Any]) -> dict[str, Any]:
     if packet.get("retrieval_is_not_examination") is False:
         raise ResearchError("retrieving evidence ids is not examination")
     occurrences = _occurrence_records(packet.get("occurrences"), evidence_ids)
-    return {
+    checked = {
         "question": question.strip(),
         "evidence_total": total,
         "evidence_ids": evidence_ids,
@@ -65,6 +65,27 @@ def validate_packet(packet: Mapping[str, Any]) -> dict[str, Any]:
         "occurrences": occurrences,
         "retrieval_is_not_examination": True,
     }
+    lexical_id = packet.get("lexical_id")
+    if lexical_id is not None:
+        if not isinstance(lexical_id, str) or not lexical_id.startswith("lex:"):
+            raise ResearchError("packet.lexical_id must be a lexical id")
+        checked["lexical_id"] = lexical_id
+    definitions = packet.get("semantic_definitions")
+    if definitions is not None:
+        if not isinstance(definitions, list) or not all(isinstance(item, Mapping) for item in definitions):
+            raise ResearchError("packet.semantic_definitions must be a list of objects")
+        for item in definitions:
+            if not isinstance(item.get("definition_id"), str) or not item.get("definition_id").strip():
+                raise ResearchError("a semantic definition needs a definition id")
+        checked["semantic_definitions"] = [dict(item) for item in definitions]
+    dissonant = packet.get("dissonant_occurrence_ids")
+    if dissonant is not None:
+        named = _strings(dissonant, "dissonant_occurrence_ids") if dissonant else ()
+        unknown = [item for item in named if item not in set(evidence_ids)]
+        if unknown:
+            raise ResearchError("a dissonant occurrence is not in the packet")
+        checked["dissonant_occurrence_ids"] = list(named)
+    return checked
 
 
 def _occurrence_records(occurrences: Any, evidence_ids: tuple[str, ...]) -> list[dict[str, Any]] | None:
@@ -107,24 +128,61 @@ def _occurrence_records(occurrences: Any, evidence_ids: tuple[str, ...]) -> list
         source_revision = item.get("source_revision")
         if source_revision is not None and not isinstance(source_revision, str):
             raise ResearchError("occurrence source_revision must be a string when set")
-        recorded.append(
-            {
-                "occurrence_id": occurrence_id,
-                "reference": reference,
-                "surface": surface,
-                "morph_raw": morph_raw,
-                "features": features,
-                "lemma_id": lemma_id,
-                "language": language,
-                "source_revision": source_revision,
-            }
-        )
+        record = {
+            "occurrence_id": occurrence_id,
+            "reference": reference,
+            "surface": surface,
+            "morph_raw": morph_raw,
+            "features": features,
+            "lemma_id": lemma_id,
+            "language": language,
+            "source_revision": source_revision,
+        }
+        if "context" in item and item.get("context") is not None:
+            record["context"] = _occurrence_context(item.get("context"))
+        recorded.append(record)
         seen.append(occurrence_id)
     if len(seen) != len(set(seen)):
         raise ResearchError("occurrence records must be unique")
     if set(seen) != known:
         raise ResearchError("every named evidence id needs its source wording")
     return recorded
+
+
+def _occurrence_context(value: Any) -> dict[str, Any]:
+    """Verse-token context supplied by the caller. This function does not infer syntax."""
+    if not isinstance(value, Mapping):
+        raise ResearchError("occurrence context must be an object")
+    available = value.get("available")
+    if not isinstance(available, bool):
+        raise ResearchError("occurrence context.available must be a boolean")
+    before = value.get("before") or []
+    after = value.get("after") or []
+    if not isinstance(before, list) or not all(isinstance(part, str) for part in before):
+        raise ResearchError("occurrence context.before must be a list of strings")
+    if not isinstance(after, list) or not all(isinstance(part, str) for part in after):
+        raise ResearchError("occurrence context.after must be a list of strings")
+    record: dict[str, Any] = {
+        "available": available,
+        "before": list(before),
+        "after": list(after),
+        "inferred": False,
+    }
+    for key in ("sequence_id", "reason"):
+        item = value.get(key)
+        if item is None:
+            continue
+        if not isinstance(item, str):
+            raise ResearchError(f"occurrence context.{key} must be a string")
+        record[key] = item
+    for key in ("position", "verse_length"):
+        item = value.get(key)
+        if item is None:
+            continue
+        if not isinstance(item, int) or item < 0:
+            raise ResearchError(f"occurrence context.{key} must be zero or greater")
+        record[key] = item
+    return record
 
 
 def _examiner_result(raw: Mapping[str, Any], packet: Mapping[str, Any], identity: str) -> dict[str, Any]:
