@@ -1,6 +1,7 @@
 # Working on Milcah
 
-Milcah tests whether a framework or argument holds together, and what it would have to assume. It is useful by itself. [Abigail](https://github.com/gellsmore-svg/Abigail) is one of its consumers.
+Milcah tests whether a framework or argument holds together, and what it would have to assume. It is useful by itself. [Abigail](https://github.com/gellsmore-svg/Abigail) and
+[Jethro](https://github.com/gellsmore-svg/Jethro) are among its present or intended consumers.
 
 Read [BUILD-NEXT.md](BUILD-NEXT.md) for the current direction. It is the only one. [`docs/history/`](docs/history) holds earlier
 directions, which explain decisions and give no instructions.
