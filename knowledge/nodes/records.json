@@ -1,1 +1,303 @@
-[]
+[
+  {
+    "id": "intent-even-scrutiny",
+    "type": "Intent",
+    "name": "Scrutinise every side alike",
+    "description": "An argument is often faulted for assumptions that its critic shares or does not notice. Scrutiny has to reach the premises of every side, and of the scrutiny itself, by the same measures.",
+    "status": "planned",
+    "metadata": {
+      "basis": "derived",
+      "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+      "evidence": [
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is",
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+      ],
+      "provenance": [
+        {
+          "proposal_id": "proposal-c47316c32b1ac9cd57eef667",
+          "change_digest": "c3e78ac19dfb4d1549959acadbdb018a5cac17f92e0ad9a3eccadb0fdbb46089",
+          "origin": "ai-inferred",
+          "author_claim": "Claude Opus 5.6",
+          "original_basis": "inferred",
+          "claimed_basis": "inferred",
+          "original_status": "planned",
+          "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+          "evidence": [
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is",
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+          ],
+          "reviewer": "Claude Opus 5.6, applying model content under Graham's mandate of 28 December 2026, which asks for updated product models without manual approval gates. No person reviewed the records one by one.",
+          "previous_record_digest": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "outcome-premises-in-view",
+    "type": "Outcome",
+    "name": "Premises of every side in view",
+    "description": "Whoever weighs a disagreement can see what each side takes for granted, by what standard it judges, and what stays open.",
+    "status": "implemented",
+    "metadata": {
+      "basis": "derived",
+      "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+      "measure": "For each side of an examination its premises, standard and assessment are given, or named as missing.",
+      "evidence": [
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is",
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+      ],
+      "provenance": [
+        {
+          "proposal_id": "proposal-c47316c32b1ac9cd57eef667",
+          "change_digest": "c3e78ac19dfb4d1549959acadbdb018a5cac17f92e0ad9a3eccadb0fdbb46089",
+          "origin": "ai-inferred",
+          "author_claim": "Claude Opus 5.6",
+          "original_basis": "inferred",
+          "claimed_basis": "inferred",
+          "original_status": "implemented",
+          "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+          "evidence": [
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is",
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+          ],
+          "reviewer": "Claude Opus 5.6, applying model content under Graham's mandate of 28 December 2026, which asks for updated product models without manual approval gates. No person reviewed the records one by one.",
+          "previous_record_digest": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "system-milcah",
+    "type": "System",
+    "name": "Milcah",
+    "description": "Milcah as a product with a contract of its own.",
+    "status": "implemented",
+    "metadata": {
+      "basis": "derived",
+      "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+      "evidence": [
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is",
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+      ],
+      "provenance": [
+        {
+          "proposal_id": "proposal-c47316c32b1ac9cd57eef667",
+          "change_digest": "c3e78ac19dfb4d1549959acadbdb018a5cac17f92e0ad9a3eccadb0fdbb46089",
+          "origin": "ai-inferred",
+          "author_claim": "Claude Opus 5.6",
+          "original_basis": "inferred",
+          "claimed_basis": "inferred",
+          "original_status": "implemented",
+          "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+          "evidence": [
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is",
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+          ],
+          "reviewer": "Claude Opus 5.6, applying model content under Graham's mandate of 28 December 2026, which asks for updated product models without manual approval gates. No person reviewed the records one by one.",
+          "previous_record_digest": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "system-consumer",
+    "type": "System",
+    "name": "Consuming cognitive system",
+    "description": "Any system that uses this product through its published contract. Abigail is one.",
+    "status": "implemented",
+    "metadata": {
+      "basis": "derived",
+      "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+      "evidence": [
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is",
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+      ],
+      "provenance": [
+        {
+          "proposal_id": "proposal-c47316c32b1ac9cd57eef667",
+          "change_digest": "c3e78ac19dfb4d1549959acadbdb018a5cac17f92e0ad9a3eccadb0fdbb46089",
+          "origin": "ai-inferred",
+          "author_claim": "Claude Opus 5.6",
+          "original_basis": "inferred",
+          "claimed_basis": "inferred",
+          "original_status": "implemented",
+          "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+          "evidence": [
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is",
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+          ],
+          "reviewer": "Claude Opus 5.6, applying model content under Graham's mandate of 28 December 2026, which asks for updated product models without manual approval gates. No person reviewed the records one by one.",
+          "previous_record_digest": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "model-examine-sides",
+    "type": "Model",
+    "name": "Examine the sides of a disagreement",
+    "description": "A consuming cognitive system brings a matter and its sides. Milcah says what has to be worked out and checks each round of the reasoning that is brought back, over as many rounds as it takes.",
+    "status": "implemented",
+    "metadata": {
+      "basis": "derived",
+      "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+      "evidence": [
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is",
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+      ],
+      "provenance": [
+        {
+          "proposal_id": "proposal-c47316c32b1ac9cd57eef667",
+          "change_digest": "c3e78ac19dfb4d1549959acadbdb018a5cac17f92e0ad9a3eccadb0fdbb46089",
+          "origin": "ai-inferred",
+          "author_claim": "Claude Opus 5.6",
+          "original_basis": "inferred",
+          "claimed_basis": "inferred",
+          "original_status": "implemented",
+          "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+          "evidence": [
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is",
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+          ],
+          "reviewer": "Claude Opus 5.6, applying model content under Graham's mandate of 28 December 2026, which asks for updated product models without manual approval gates. No person reviewed the records one by one.",
+          "previous_record_digest": null
+        }
+      ]
+    },
+    "interaction": [
+      "system-system"
+    ]
+  },
+  {
+    "id": "requirement-symmetry",
+    "type": "Requirement",
+    "name": "No side is left out",
+    "description": "Milcah SHALL require premises, the standard applied to itself and to the others, and an assessment for every side before an examination counts as finished.",
+    "status": "implemented",
+    "metadata": {
+      "basis": "derived",
+      "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+      "acceptance": "Leaving any of these out for any side leaves the examination unfinished and names what is missing.",
+      "evidence": [
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is"
+      ],
+      "provenance": [
+        {
+          "proposal_id": "proposal-c47316c32b1ac9cd57eef667",
+          "change_digest": "c3e78ac19dfb4d1549959acadbdb018a5cac17f92e0ad9a3eccadb0fdbb46089",
+          "origin": "ai-inferred",
+          "author_claim": "Claude Opus 5.6",
+          "original_basis": "inferred",
+          "claimed_basis": "inferred",
+          "original_status": "implemented",
+          "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+          "evidence": [
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_neither_side_may_be_left_out_whichever_it_is"
+          ],
+          "reviewer": "Claude Opus 5.6, applying model content under Graham's mandate of 28 December 2026, which asks for updated product models without manual approval gates. No person reviewed the records one by one.",
+          "previous_record_digest": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "requirement-premise-attribution",
+    "type": "Requirement",
+    "name": "An inferred premise is nobody’s belief",
+    "description": "Milcah SHALL accept a premise as stated only with the exact words of that side, SHALL require how sure an inferred one is, and SHALL refuse one that is put down to a person as a belief.",
+    "status": "implemented",
+    "metadata": {
+      "basis": "derived",
+      "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+      "acceptance": "A premise marked as believed by somebody, or stated without their words, is refused.",
+      "evidence": [
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+      ],
+      "provenance": [
+        {
+          "proposal_id": "proposal-c47316c32b1ac9cd57eef667",
+          "change_digest": "c3e78ac19dfb4d1549959acadbdb018a5cac17f92e0ad9a3eccadb0fdbb46089",
+          "origin": "ai-inferred",
+          "author_claim": "Claude Opus 5.6",
+          "original_basis": "inferred",
+          "claimed_basis": "inferred",
+          "original_status": "implemented",
+          "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+          "evidence": [
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_premise_is_not_put_into_anybodys_mouth"
+          ],
+          "reviewer": "Claude Opus 5.6, applying model content under Graham's mandate of 28 December 2026, which asks for updated product models without manual approval gates. No person reviewed the records one by one.",
+          "previous_record_digest": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "requirement-no-false-measure",
+    "type": "Requirement",
+    "name": "Nothing is settled by numbers, consensus or wishes",
+    "description": "Milcah SHALL refuse scores in place of reasons, and SHALL NOT accept consensus or preference as what settles an examination, for any side.",
+    "status": "implemented",
+    "metadata": {
+      "basis": "derived",
+      "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+      "acceptance": "An assessment given as a number is refused, and so is an outcome that only consensus supports.",
+      "evidence": [
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_numbers_do_not_stand_in_for_reasons",
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_consensus_and_preference_settle_nothing_by_themselves"
+      ],
+      "provenance": [
+        {
+          "proposal_id": "proposal-c47316c32b1ac9cd57eef667",
+          "change_digest": "c3e78ac19dfb4d1549959acadbdb018a5cac17f92e0ad9a3eccadb0fdbb46089",
+          "origin": "ai-inferred",
+          "author_claim": "Claude Opus 5.6",
+          "original_basis": "inferred",
+          "claimed_basis": "inferred",
+          "original_status": "implemented",
+          "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+          "evidence": [
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_numbers_do_not_stand_in_for_reasons",
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_consensus_and_preference_settle_nothing_by_themselves"
+          ],
+          "reviewer": "Claude Opus 5.6, applying model content under Graham's mandate of 28 December 2026, which asks for updated product models without manual approval gates. No person reviewed the records one by one.",
+          "previous_record_digest": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "requirement-rounds",
+    "type": "Requirement",
+    "name": "An examination is carried on in rounds",
+    "description": "Milcah SHALL check each round against what was kept, SHALL keep what is deferred in view, and SHALL let another reasoner continue. A faulty round SHALL leave what was kept as it was.",
+    "status": "implemented",
+    "metadata": {
+      "basis": "derived",
+      "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+      "acceptance": "A second round by another reasoner completes the first, and a faulty one changes nothing.",
+      "evidence": [
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_it_is_carried_on_in_a_later_round_by_whoever_takes_it_up",
+        "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_faulty_round_does_not_spoil_what_was_kept"
+      ],
+      "provenance": [
+        {
+          "proposal_id": "proposal-c47316c32b1ac9cd57eef667",
+          "change_digest": "c3e78ac19dfb4d1549959acadbdb018a5cac17f92e0ad9a3eccadb0fdbb46089",
+          "origin": "ai-inferred",
+          "author_claim": "Claude Opus 5.6",
+          "original_basis": "inferred",
+          "claimed_basis": "inferred",
+          "original_status": "implemented",
+          "inference": "Written by Claude Opus 5.6 from the cited documents and tests, under the mandate of 28 December 2026 for the next tranche of the Digital Mind.",
+          "evidence": [
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_it_is_carried_on_in_a_later_round_by_whoever_takes_it_up",
+            "milcah-m50-t-20261228:tests/test_scrutiny.py#test_a_faulty_round_does_not_spoil_what_was_kept"
+          ],
+          "reviewer": "Claude Opus 5.6, applying model content under Graham's mandate of 28 December 2026, which asks for updated product models without manual approval gates. No person reviewed the records one by one.",
+          "previous_record_digest": null
+        }
+      ]
+    }
+  }
+]
