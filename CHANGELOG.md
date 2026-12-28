@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+- `milcah.scrutiny/1`: scrutiny of what the sides of a disagreement take for granted, with the objection and its standard
+  examined as closely as the claim. `guide` says what the consumer's model has to work out and `examine` checks it, over
+  as many rounds as it takes. Described in `docs/scrutiny.md`.
+
 ### Fixed
 - A snapshot framework id is one slug, and its directory stays inside the store root.
 - Web research connects to the address it checked, and refuses shared, multicast, and embedded non-public addresses.
