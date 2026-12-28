@@ -1,1 +1,58 @@
-[]
+[
+  {
+    "type": "delivers",
+    "from": "outcome-premises-in-view",
+    "to": "intent-even-scrutiny",
+    "rationale": "The outcome is an observable part of this purpose.",
+    "id": "outcome-premises-in-view-delivers-intent-even-scrutiny"
+  },
+  {
+    "type": "serves",
+    "from": "model-examine-sides",
+    "to": "outcome-premises-in-view",
+    "rationale": "This interaction produces the outcome.",
+    "id": "model-examine-sides-serves-outcome-premises-in-view"
+  },
+  {
+    "type": "involves",
+    "from": "model-examine-sides",
+    "to": "system-milcah",
+    "rationale": "It takes part in this interaction.",
+    "id": "model-examine-sides-involves-system-milcah"
+  },
+  {
+    "type": "involves",
+    "from": "model-examine-sides",
+    "to": "system-consumer",
+    "rationale": "It takes part in this interaction.",
+    "id": "model-examine-sides-involves-system-consumer"
+  },
+  {
+    "type": "specifies",
+    "from": "requirement-symmetry",
+    "to": "model-examine-sides",
+    "rationale": "Constrains this interaction.",
+    "id": "requirement-symmetry-specifies-model-examine-sides"
+  },
+  {
+    "type": "specifies",
+    "from": "requirement-premise-attribution",
+    "to": "model-examine-sides",
+    "rationale": "Constrains this interaction.",
+    "id": "requirement-premise-attribution-specifies-model-examine-sides"
+  },
+  {
+    "type": "specifies",
+    "from": "requirement-no-false-measure",
+    "to": "model-examine-sides",
+    "rationale": "Constrains this interaction.",
+    "id": "requirement-no-false-measure-specifies-model-examine-sides"
+  },
+  {
+    "type": "specifies",
+    "from": "requirement-rounds",
+    "to": "model-examine-sides",
+    "rationale": "Constrains this interaction.",
+    "id": "requirement-rounds-specifies-model-examine-sides"
+  }
+]

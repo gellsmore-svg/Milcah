@@ -2,7 +2,18 @@
   "metamodel": "iomr-evolved",
   "metamodelVersion": "2.1.0",
   "model": "knowledge",
-  "sources": [],
+  "sources": [
+    {
+      "alias": "milcah-m50-t-20261228",
+      "path": "tests/test_scrutiny.py",
+      "ref": "b511174c04c2317c6cdbdcde4ec7e700f56b7894"
+    },
+    {
+      "alias": "milcah-m50-d-20261228",
+      "path": "docs/scrutiny.md",
+      "ref": "b511174c04c2317c6cdbdcde4ec7e700f56b7894"
+    }
+  ],
   "expect": [],
   "model_id": "milcah"
 }
